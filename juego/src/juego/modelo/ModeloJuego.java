@@ -28,39 +28,80 @@ public class ModeloJuego implements IModelo {
     if (jugadores != null) {
       this.jugadores.addAll(jugadores);
     }
+    this.notificarObservadores();
   }
 
   public void establecerCartasRestantes(int numeroCartasRestantes) {
     this.numeroCartasRestantes = Math.max(numeroCartasRestantes, 0);
+    this.notificarObservadores();
+  }
+
+  public void establecerCartaActual(Carta carta) {
+    this.cartaActual = carta;
+    this.notificarObservadores();
   }
 
   public void establecerPuntaje(String idJugador, int puntos) {
-    Jugador jugador = this.buscarJugador(idJugador);
+    Jugador jugador = this.jugadores.stream()
+      .filter(j -> j.obtenerNombre().equals(idJugador))
+      .findFirst()
+      .orElse(null);
     if (jugador != null) {
       jugador.establecerPuntaje(puntos);
     }
+    this.notificarObservadores();
   }
 
   public void establecerGanador(String idJugador) {
-    this.ganador = this.buscarJugador(idJugador);
+    this.ganador = this.jugadores.stream()
+      .filter(j -> j.obtenerNombre().equals(idJugador))
+      .findFirst()
+      .orElse(null);
+    this.notificarObservadores();
+  }
+
+  public void establecerJugadorMensaje(String idJugador) {
+    this.jugadorMensaje = this.jugadores.stream()
+      .filter(j -> j.obtenerNombre().equals(idJugador))
+      .findFirst()
+      .orElse(null);
+    this.notificarObservadores();
+  }
+
+  public void establecerTipoMensaje(TipoMensaje tipoMensaje) {
+    this.tipoMensaje = tipoMensaje;
+    this.notificarObservadores();
   }
 
   public void establecerMensaje(String idJugador, TipoMensaje tipoMensaje) {
-    this.jugadorMensaje = this.buscarJugador(idJugador);
+    this.jugadorMensaje = this.jugadores.stream()
+      .filter(j -> j.obtenerNombre().equals(idJugador))
+      .findFirst()
+      .orElse(null);
     this.tipoMensaje = tipoMensaje;
+    this.notificarObservadores();
   }
 
-  private Jugador buscarJugador(String idJugador) {
-    for (Jugador jugador : this.jugadores) {
-      if (jugador.obtenerNombre().equals(idJugador)) {
-        return jugador;
-      }
+  public void establecerCasillaMarcada(String idJugador, int fila, int columna) {
+    Jugador jugador = this.jugadores.stream()
+      .filter(j -> j.obtenerNombre().equals(idJugador))
+      .findFirst()
+      .orElse(null);
+    if (jugador != null) {
+      jugador.marcarCasilla(fila, columna);
     }
-    return null;
+    this.notificarObservadores();
   }
 
-  public boolean tieneJugadores() {
-    return !this.jugadores.isEmpty();
+  public void agregarPatron(String idJugador, Patron patron) {
+    Jugador jugador = this.jugadores.stream()
+      .filter(j -> j.obtenerNombre().equals(idJugador))
+      .findFirst()
+      .orElse(null);
+    if (jugador != null && patron != null) {
+      jugador.agregarPatron(patron);
+    }
+    this.notificarObservadores();
   }
 
   public void agregarObservador(IObservador observador) {
@@ -118,40 +159,15 @@ public class ModeloJuego implements IModelo {
     return patrones.isEmpty() ? null : patrones.get(patrones.size() - 1);
   }
 
-  public void gritarCarta(Carta carta, int numeroCartasRestantes) {
-    if (carta == null) {
-      return;
-    }
-
-    this.cartaActual = carta;
-    this.numeroCartasRestantes = Math.max(numeroCartasRestantes, 0);
-    this.tipoMensaje = TipoMensaje.NINGUNO;
-
-    notificarObservadores();
-  }
-
   public void seleccionarCasilla(Jugador jugador, int fila, int columna) {
-    boolean casillaValida = this.fachada.validarCasilla(jugador, this.cartaActual, fila, columna);
-
-    if (casillaValida) {
-      jugador.seleccionarCasilla(fila, columna);
-      jugador.establecerPuntaje(jugador.obtenerPuntaje() + 1);
-    }
-
-    notificarObservadores();
+    this.fachada.validarCasilla(jugador, fila, columna);
   }
 
   public void seleccionarPatron(Jugador jugador, Patron patron) {
-    if (this.fachada.validarPatron(this.jugadores, jugador, patron)) {
-      jugador.agregarPatron(patron);
-      jugador.establecerPuntaje(jugador.obtenerPuntaje() + 5);
-    }
-
-    notificarObservadores();
+    this.fachada.validarPatron(jugador, patron);
   }
 
   public void seleccionarVictoria(Jugador jugador) {
-    this.fachada.validarVictoria(jugador, this.ganador);
-    notificarObservadores();
+    this.fachada.validarVictoria(jugador);
   }
 }

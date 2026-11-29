@@ -164,7 +164,6 @@ public final class Main {
 
     ManejadorSocket socket = new ManejadorSocket(modelo, serializador, alIniciar);
 
-    receptor.agregarReceptor(fachada);
     receptor.agregarReceptor(socket);
     receptor.iniciarConexion(configuracion.puertoLocal());
 

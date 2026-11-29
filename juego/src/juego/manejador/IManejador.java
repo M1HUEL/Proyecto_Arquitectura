@@ -1,6 +1,8 @@
 package juego.manejador;
 
+import comun.evento.Evento;
+
 public interface IManejador {
 
-  void recibirMensaje();
+  void recibirMensaje(Evento evento);
 }

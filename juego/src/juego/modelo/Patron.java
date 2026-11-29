@@ -17,6 +17,15 @@ public enum Patron {
     return nombre;
   }
 
+  public static Patron desdeNombre(String nombre) {
+    for (Patron patron : values()) {
+      if (patron.obtenerNombre().equals(nombre)) {
+        return patron;
+      }
+    }
+    return null;
+  }
+
   @Override
   public String toString() {
     return nombre;

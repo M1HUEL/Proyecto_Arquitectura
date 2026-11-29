@@ -44,8 +44,8 @@ public class Jugador {
     return marcadas[fila][columna];
   }
 
-  public void seleccionarCasilla(int fila, int columna) {
-    marcadas[fila][columna] = !marcadas[fila][columna];
+  public void marcarCasilla(int fila, int columna) {
+    marcadas[fila][columna] = true;
   }
 
   public Carta[][] obtenerCartas() {
