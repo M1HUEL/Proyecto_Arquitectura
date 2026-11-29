@@ -2,21 +2,6 @@
 <project-private xmlns="http://www.netbeans.org/ns/project-private/1">
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
-        <group>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/Main.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/controlador/ControladorJuego.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/modelo/ModeloJuego.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/manejador/ManejadorSocket.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/modelo/IModelo.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/modelo/Carta.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/fachada/FachadaJuego.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/fachada/IFachada.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/modelo/Jugador.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/vista/DialogoGanador.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/modelo/TipoMensaje.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/modelo/Patron.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/manejador/IManejador.java</file>
-            <file>file:/D:/Arquitectura%20Broker/juego/src/juego/vista/VistaJuego.java</file>
-        </group>
+        <group/>
     </open-files>
 </project-private>

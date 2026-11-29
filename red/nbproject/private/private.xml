@@ -2,13 +2,6 @@
 <project-private xmlns="http://www.netbeans.org/ns/project-private/1">
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
-        <group>
-            <file>file:/D:/Arquitectura%20Broker/red/src/red/DispatcherFactory.java</file>
-            <file>file:/D:/Arquitectura%20Broker/red/src/red/Dispatcher.java</file>
-            <file>file:/D:/Arquitectura%20Broker/red/src/red/ClienteTCP.java</file>
-            <file>file:/D:/Arquitectura%20Broker/red/src/red/ObservadorDispatcher.java</file>
-            <file>file:/D:/Arquitectura%20Broker/red/src/red/Receptor.java</file>
-            <file>file:/D:/Arquitectura%20Broker/red/src/red/ServidorTCP.java</file>
-        </group>
+        <group/>
     </open-files>
 </project-private>
