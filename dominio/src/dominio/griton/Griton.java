@@ -13,7 +13,7 @@ import serializador.ISerializador;
 
 public class Griton implements IGriton {
 
-  private static final long INTERVALO_CANTAR_MILISEGUNDOS = 100L;
+  private static final long INTERVALO_CANTAR_MILISEGUNDOS = 1000L;
 
   private final IFachadaNegocios negocios;
   private final IDispatcher dispatcher;
