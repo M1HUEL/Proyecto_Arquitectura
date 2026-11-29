@@ -8,6 +8,7 @@ public class Partida {
 
   private final Mazo mazo;
   private final Map<String, Jugador> jugadores = new LinkedHashMap<>();
+  private Carta cartaActual;
   private Jugador ganador;
 
   public Partida(Mazo mazo, List<Jugador> jugadores) {
@@ -33,7 +34,15 @@ public class Partida {
 
   public boolean validarCasilla(String idJugador, int fila, int columna) {
     Jugador jugador = this.obtenerJugador(idJugador);
-    if (jugador == null || !jugador.marcarCasilla(fila, columna)) {
+    if (jugador == null) {
+      return false;
+    }
+    Carta cartaCasilla = jugador.obtenerTablero().obtenerCarta(fila, columna);
+    if (cartaCasilla == null || this.cartaActual == null
+      || !cartaCasilla.obtenerNombre().equals(this.cartaActual.obtenerNombre())) {
+      return false;
+    }
+    if (!jugador.marcarCasilla(fila, columna)) {
       return false;
     }
     jugador.sumarPuntos(1);
@@ -78,6 +87,7 @@ public class Partida {
 
   public Carta cantarSiguienteCarta() {
     Carta carta = this.mazo.cantarCarta();
+    this.cartaActual = carta;
     if (this.mazo.estaVacio()) {
       this.establecerGanadorPorPuntos();
     }

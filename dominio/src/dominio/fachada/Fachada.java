@@ -14,9 +14,11 @@ import comun.dto.VictoriaValidadaDTO;
 import comun.evento.Evento;
 import comun.tema.Tema;
 import dominio.negocios.IFachadaNegocios;
+import dominio.negocios.modelo.Carta;
 import dominio.negocios.modelo.Jugador;
 import dominio.negocios.modelo.Patron;
 import dominio.negocios.modelo.Tablero;
+import java.util.Arrays;
 import java.util.List;
 import red.api.IDispatcher;
 import red.api.IReceptorExterno;
@@ -67,8 +69,14 @@ public class Fachada implements IFachada, IReceptorExterno {
     }
     List<CartaDTO> cartas = this.negocios.obtenerCartas().stream().map(carta -> new CartaDTO(carta.obtenerNombre(), carta.obtenerImagen())).toList();
     List<JugadorDTO> jugadores = jugadoresModelo.stream().map(jugador -> new JugadorDTO(jugador.obtenerId(), jugador.obtenerNombre())).toList();
+    List<List<CartaDTO>> tableros = jugadoresModelo.stream()
+      .map(jugador -> Arrays.stream(jugador.obtenerTablero().obtenerCartas())
+        .flatMap(Arrays::stream)
+        .map(carta -> new CartaDTO(carta.obtenerNombre(), carta.obtenerImagen()))
+        .toList())
+      .toList();
     Tablero tablero = jugadoresModelo.get(0).obtenerTablero();
-    PartidaDTO partida = new PartidaDTO(cartas, jugadores, tablero.obtenerFilas(), tablero.obtenerColumnas());
+    PartidaDTO partida = new PartidaDTO(cartas, jugadores, tablero.obtenerFilas(), tablero.obtenerColumnas(), tableros);
     this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
       this.serializador.serializar(new Evento(Tema.DOMINIO_INICIAR_PARTIDA, partida)));
   }

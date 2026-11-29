@@ -1,5 +1,7 @@
 package dominio.negocios.modelo;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public final class Baraja {
@@ -76,14 +78,18 @@ public final class Baraja {
   }
 
   public Mazo crearMazo() {
-    return new Mazo(this.cartas);
+    List<Carta> barajadas = new ArrayList<>(this.cartas);
+    Collections.shuffle(barajadas);
+    return new Mazo(barajadas);
   }
 
   public Tablero crearTablero() {
+    List<Carta> disponibles = new ArrayList<>(this.cartas);
+    Collections.shuffle(disponibles);
     Carta[][] cartasTablero = new Carta[FILAS][COLUMNAS];
     for (int fila = 0; fila < FILAS; fila++) {
       for (int columna = 0; columna < COLUMNAS; columna++) {
-        cartasTablero[fila][columna] = this.cartas.get(fila * COLUMNAS + columna);
+        cartasTablero[fila][columna] = disponibles.get(fila * COLUMNAS + columna);
       }
     }
     return new Tablero(cartasTablero);

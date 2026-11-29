@@ -54,11 +54,13 @@ public class ManejadorSocket implements IManejador, IReceptorExterno {
         && this.modelo.obtenerJugadores().isEmpty()) {
         PartidaDTO partida = evento.contenido(PartidaDTO.class);
         List<Jugador> jugadores = new ArrayList<>();
-        for (JugadorDTO datosJugador : partida.jugadores()) {
+        for (int indice = 0; indice < partida.jugadores().size(); indice++) {
+          JugadorDTO datosJugador = partida.jugadores().get(indice);
+          List<CartaDTO> cartasTablero = partida.tableros().get(indice);
           Carta[][] cartas = new Carta[partida.filas()][partida.columnas()];
           for (int fila = 0; fila < partida.filas(); fila++) {
             for (int columna = 0; columna < partida.columnas(); columna++) {
-              CartaDTO datosCarta = partida.cartas().get(fila * partida.columnas() + columna);
+              CartaDTO datosCarta = cartasTablero.get(fila * partida.columnas() + columna);
               cartas[fila][columna] = new Carta(datosCarta.nombre(), datosCarta.imagen());
             }
           }

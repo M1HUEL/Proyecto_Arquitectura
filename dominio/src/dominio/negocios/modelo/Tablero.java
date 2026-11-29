@@ -84,6 +84,13 @@ public class Tablero {
     return List.copyOf(lista);
   }
 
+  public Carta obtenerCarta(int fila, int columna) {
+    if (!estaDentro(fila, columna)) {
+      return null;
+    }
+    return this.casillas[fila][columna].obtenerCarta();
+  }
+
   public Carta[][] obtenerCartas() {
     Carta[][] copia = new Carta[obtenerFilas()][];
     for (int fila = 0; fila < obtenerFilas(); fila++) {
