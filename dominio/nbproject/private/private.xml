@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/D:/Arquitectura%20Broker/dominio/src/dominio/fachada/Fachada.java</file>
+            <file>file:/D:/Arquitectura%20Broker/dominio/src/dominio/fachada/IFachada.java</file>
+            <file>file:/D:/Arquitectura%20Broker/dominio/src/dominio/Main.java</file>
+            <file>file:/D:/Arquitectura%20Broker/dominio/src/dominio/negocios/IFachadaNegocios.java</file>
+            <file>file:/D:/Arquitectura%20Broker/dominio/src/dominio/negocios/FachadaNegocios.java</file>
+            <file>file:/D:/Arquitectura%20Broker/dominio/src/dominio/griton/Griton.java</file>
+            <file>file:/D:/Arquitectura%20Broker/dominio/src/dominio/negocios/modelo/Partida.java</file>
+            <file>file:/D:/Arquitectura%20Broker/dominio/src/dominio/negocios/modelo/Patron.java</file>
+        </group>
+    </open-files>
+</project-private>
