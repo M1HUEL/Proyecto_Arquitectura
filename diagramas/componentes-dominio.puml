@@ -1,0 +1,107 @@
+@startuml
+' Formato: PlantUML
+' Vista del jar dominio, derivada de componentes.puml.
+' Los elementos externos se muestran como referencia.
+title Componentes - dominio.jar
+
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam noteBackgroundColor #FFF8DC
+
+component "dominio.jar" as JarDominio <<JAR>> {
+  interface "IFachada" as IFachadaDominio
+  component "Fachada" as FachadaDominio
+  interface "IFachadaNegocios" as IFachadaNegocios
+  component "FachadaNegocios" as Negocios
+  interface "IGriton" as IGriton
+  component "Griton" as Griton
+  component "Partida" as Partida
+  component "Jugador" as JugadorDominio
+  component "Tablero" as Tablero
+  component "Patron" as PatronDominio
+  component "Casilla" as Casilla
+  component "Carta" as CartaDominio
+  component "Baraja" as Baraja
+  component "Mazo" as Mazo
+}
+note right of JarDominio
+  Rol en el estilo asignado: Dominio: núcleo de reglas y publicación de resultados.
+  Paquetes incluidos: dominio.fachada, dominio.griton, dominio.negocios, dominio.negocios.modelo
+end note
+
+
+' Referencias externas.
+interface "IDispatcher" as IDispatcher <<referencia>>
+interface "IReceptorExterno" as IReceptor <<referencia>>
+interface "ISerializador" as ISerializador <<referencia>>
+component "Evento" as Evento <<referencia>>
+component "Tema" as Tema <<referencia>>
+component "CartaDTO" as CartaDTO <<referencia>>
+component "JugadorDTO" as JugadorDTO <<referencia>>
+component "PartidaDTO" as PartidaDTO <<referencia>>
+component "PartidaTerminadaDTO" as PartidaTerminadaDTO <<referencia>>
+component "PatronDuplicadoDTO" as PatronDuplicadoDTO <<referencia>>
+component "PatronValidadoDTO" as PatronValidadoDTO <<referencia>>
+component "ValidarCasillaDTO" as ValidarCasillaDTO <<referencia>>
+component "ValidarPatronDTO" as ValidarPatronDTO <<referencia>>
+component "ValidarVictoriaDTO" as ValidarVictoriaDTO <<referencia>>
+component "VictoriaValidadaDTO" as VictoriaValidadaDTO <<referencia>>
+component "CasillaValidadaDTO" as CasillaValidadaDTO <<referencia>>
+
+FachadaDominio ..|> IFachadaDominio
+FachadaDominio ..|> IReceptor
+FachadaDominio ..> IFachadaNegocios
+FachadaDominio ..> IDispatcher
+FachadaDominio ..> ISerializador
+FachadaDominio ..> Evento
+FachadaDominio ..> Tema
+FachadaDominio ..> JugadorDominio
+FachadaDominio ..> PatronDominio
+FachadaDominio ..> Tablero
+FachadaDominio ..> CartaDTO
+FachadaDominio ..> JugadorDTO
+FachadaDominio ..> PartidaDTO
+FachadaDominio ..> PartidaTerminadaDTO
+FachadaDominio ..> PatronDuplicadoDTO
+FachadaDominio ..> PatronValidadoDTO
+FachadaDominio ..> ValidarCasillaDTO
+FachadaDominio ..> ValidarPatronDTO
+FachadaDominio ..> ValidarVictoriaDTO
+FachadaDominio ..> VictoriaValidadaDTO
+FachadaDominio ..> CasillaValidadaDTO
+IFachadaDominio ..> Evento
+
+Griton ..|> IGriton
+Griton ..> IFachadaNegocios
+Griton ..> IDispatcher
+Griton ..> ISerializador
+Griton ..> CartaDominio
+Griton ..> CartaDTO
+Griton ..> Evento
+Griton ..> Tema
+
+Negocios ..|> IFachadaNegocios
+Negocios ..> Partida
+Negocios ..> Baraja
+Negocios ..> CartaDominio
+Negocios ..> JugadorDominio
+Negocios ..> Mazo
+IFachadaNegocios ..> CartaDominio
+IFachadaNegocios ..> JugadorDominio
+
+Partida ..> Mazo
+Partida ..> JugadorDominio
+Partida ..> PatronDominio
+Partida ..> CartaDominio
+JugadorDominio ..> Tablero
+JugadorDominio ..> PatronDominio
+Tablero ..> Casilla
+Tablero ..> CartaDominio
+Tablero ..> PatronDominio
+Casilla ..> CartaDominio
+Baraja ..> CartaDominio
+Baraja ..> Mazo
+Mazo ..> CartaDominio
+
+@enduml

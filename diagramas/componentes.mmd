@@ -1,0 +1,128 @@
+flowchart LR
+  %% Formato: Mermaid
+  %% Estilo asignado: pub/sub con broker sobre TCP, organizado por capas.
+
+  Estilo["Estilo asignado<br/>Pub/Sub con broker sobre TCP<br/>Capas: dominio, aplicación, infraestructura y presentación"]
+
+  subgraph ModEnsamblador["ensamblador.jar<br/>Paquetes: ensamblador"]
+    Main["ensamblador.Main<br/>Rol: composition root; crea y conecta los componentes<br/>Paquete: ensamblador"]
+    Config["ensamblador.Configuracion<br/>Rol: parametriza modo, hosts, puertos y jugadores<br/>Paquete: ensamblador"]
+  end
+
+  subgraph ModBroker["broker.jar<br/>Paquetes: broker"]
+    Broker["broker.Broker<br/>Rol: publicar Eventos por Tema hacia los suscriptores<br/>Paquete: broker"]
+    Gestor["broker.GestorSuscriptores<br/>Rol: registrar, buscar y eliminar suscriptores<br/>Paquete: broker"]
+    Suscriptor["broker.Suscriptor<br/>Rol: representar un destino id, tema, host y puerto<br/>Paquete: broker"]
+  end
+
+  subgraph ModDominio["dominio.jar<br/>Paquetes: dominio, dominio.fachada, dominio.griton, dominio.negocios, dominio.negocios.modelo"]
+    IFachadaDominio["dominio.fachada.IFachada<br/>Rol: puerto de entrada del dominio<br/>Paquete: dominio.fachada"]
+    FachadaDominio["dominio.fachada.Fachada<br/>Rol: deserializar, despachar por Tema y publicar eventos<br/>Paquete: dominio.fachada"]
+    IFachadaNegocios["dominio.negocios.IFachadaNegocios<br/>Rol: contrato de reglas de negocio<br/>Paquete: dominio.negocios"]
+    Negocios["dominio.negocios.FachadaNegocios<br/>Rol: delegar reglas a Partida<br/>Paquete: dominio.negocios"]
+    IGriton["dominio.griton.IGriton<br/>Rol: contrato del cantor de cartas<br/>Paquete: dominio.griton"]
+    Griton["dominio.griton.Griton<br/>Rol: cantar cartas y publicar fin por cartas<br/>Paquete: dominio.griton"]
+    ModeloDominio["Partida, Jugador, Tablero, Patron, Mazo, Baraja, Carta y Casilla<br/>Rol: núcleo de reglas, marcado, patrones, puntaje y ganador<br/>Paquete: dominio.negocios.modelo"]
+  end
+
+  subgraph ModJuego["juego.jar<br/>Paquetes: juego, juego.controlador, juego.fachada, juego.manejador, juego.modelo, juego.observador, juego.vista"]
+    IFachadaJuego["juego.fachada.IFachada<br/>Rol: contrato de validaciones del cliente<br/>Paquete: juego.fachada"]
+    FachadaJuego["juego.fachada.FachadaJuego<br/>Rol: enviar solicitudes con idSolicitud y completar respuestas<br/>Paquete: juego.fachada"]
+    ModeloJuego["juego.modelo.ModeloJuego<br/>Rol: estado local del jugador y notificaciones<br/>Paquete: juego.modelo"]
+    DatosJuego["Carta, Jugador, Patron, TipoMensaje<br/>Rol: modelo de la vista<br/>Paquete: juego.modelo"]
+    IModelo["IModelo / IObservador<br/>Rol: contratos de modelo y observadores<br/>Paquetes: juego.modelo, juego.observador"]
+    IManejador["juego.manejador.IManejador<br/>Rol: contrato de recepción en el cliente<br/>Paquete: juego.manejador"]
+    Manejador["juego.manejador.ManejadorSocket<br/>Rol: traducir eventos entrantes al modelo<br/>Paquete: juego.manejador"]
+    Vista["VistaJuego, PanelJugador, PanelAcciones, DialogoGanador<br/>Rol: presentación Swing<br/>Paquete: juego.vista"]
+    Controlador["juego.controlador.ControladorJuego<br/>Rol: convertir acciones de usuario en llamadas al modelo<br/>Paquete: juego.controlador"]
+  end
+
+  subgraph ModRedApi["red-api.jar<br/>Paquetes: red.api"]
+    IDispatcher["red.api.IDispatcher<br/>Rol: puerto de salida hacia la red<br/>Paquete: red.api"]
+    IReceptor["red.api.IReceptorExterno<br/>Rol: puerto de entrada desde la red<br/>Paquete: red.api"]
+  end
+
+  subgraph ModRed["red.jar<br/>Paquetes: red, red.recepcion, red.envio, red.observadores"]
+    Receptor["red.recepcion.Receptor<br/>Rol: recibir bytes y notificar a IReceptorExterno<br/>Paquete: red.recepcion"]
+    Servidor["red.recepcion.ServidorTCP<br/>Rol: aceptar conexiones y leer mensajes TCP<br/>Paquete: red.recepcion"]
+    Dispatcher["red.envio.Dispatcher<br/>Rol: encolar y enviar sobres por red<br/>Paquete: red.envio"]
+    Cliente["red.envio.ClienteTCP<br/>Rol: escribir bytes en el socket TCP<br/>Paquete: red.envio"]
+    Factory["red.envio.DispatcherFactory<br/>Rol: crear el Dispatcher concreto<br/>Paquete: red.envio"]
+    Observadores["red.observadores.ObservadorReceptor / ObservadorDispatcher<br/>Rol: seguimiento de recepción y envío<br/>Paquete: red.observadores"]
+  end
+
+  subgraph ModSerializador["serializador.jar<br/>Paquetes: serializador"]
+    ISerializador["serializador.ISerializador<br/>Rol: contrato de serialización<br/>Paquete: serializador"]
+    Serializador["serializador.Serializador<br/>Rol: convertir entre objetos y bytes<br/>Paquete: serializador"]
+  end
+
+  subgraph ModComun["comun.jar<br/>Paquetes: comun, comun.dto, comun.evento, comun.tema"]
+    Evento["comun.evento.Evento<br/>Rol: sobre serializable con tema, contenido e idSolicitud<br/>Paquete: comun.evento"]
+    Tema["comun.tema.Tema<br/>Rol: claves de enrutamiento pub/sub<br/>Paquete: comun.tema"]
+    DTOs["comun.dto.*<br/>Rol: contratos de datos entre nodos<br/>Paquete: comun.dto"]
+  end
+
+  Estilo -.-> ModEnsamblador
+  Estilo -.-> ModBroker
+  Estilo -.-> ModDominio
+  Estilo -.-> ModJuego
+  Estilo -.-> ModRedApi
+  Estilo -.-> ModRed
+  Estilo -.-> ModSerializador
+  Estilo -.-> ModComun
+
+  Main --> Config
+  Main --> Broker
+  Main --> FachadaDominio
+  Main --> FachadaJuego
+  Main --> Receptor
+  Main --> Dispatcher
+  Main --> Serializador
+  Main --> Tema
+
+  Broker --> Gestor
+  Gestor --> Suscriptor
+  Broker --> Evento
+  Broker --> Tema
+  Broker --> IDispatcher
+  Broker --> IReceptor
+  Broker --> ISerializador
+  Broker -.->|implementa| IReceptor
+
+  FachadaDominio -.->|implementa| IFachadaDominio
+  FachadaDominio -.->|implementa| IReceptor
+  FachadaDominio --> Negocios
+  Negocios -.->|implementa| IFachadaNegocios
+  Negocios --> ModeloDominio
+  Griton -.->|implementa| IGriton
+  Griton --> Negocios
+  Griton --> IDispatcher
+  FachadaDominio --> Evento
+  FachadaDominio --> DTOs
+  FachadaDominio --> Tema
+  FachadaDominio --> IDispatcher
+
+  FachadaJuego -.->|implementa| IFachadaJuego
+  FachadaJuego -.->|implementa| IReceptor
+  FachadaJuego --> Evento
+  FachadaJuego --> DTOs
+  FachadaJuego --> Tema
+  FachadaJuego --> IDispatcher
+  ModeloJuego --> FachadaJuego
+  ModeloJuego --> DatosJuego
+  ModeloJuego --> IModelo
+  Manejador -.->|implementa| IManejador
+  Manejador -.->|implementa| IReceptor
+  Manejador --> ModeloJuego
+  Vista --> IModelo
+  Vista --> Controlador
+  Controlador --> ModeloJuego
+
+  Receptor --> Servidor
+  Receptor --> Observadores
+  Receptor -.->|notifica| IReceptor
+  Dispatcher --> Cliente
+  Dispatcher --> Observadores
+  Dispatcher -.->|implementa| IDispatcher
+  Factory --> Dispatcher
+  Serializador -.->|implementa| ISerializador

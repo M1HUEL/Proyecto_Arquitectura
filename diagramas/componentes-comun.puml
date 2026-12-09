@@ -1,0 +1,85 @@
+@startuml
+' Formato: PlantUML
+' Vista del jar comun, derivada de componentes.puml.
+' Los elementos externos se muestran como referencia.
+title Componentes - comun.jar
+
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam noteBackgroundColor #FFF8DC
+
+component "comun.jar" as JarComun <<JAR>> {
+  component "Evento" as Evento
+  component "Tema" as Tema
+  component "CartaDTO" as CartaDTO
+  component "JugadorDTO" as JugadorDTO
+  component "PartidaDTO" as PartidaDTO
+  component "PartidaTerminadaDTO" as PartidaTerminadaDTO
+  component "PatronDuplicadoDTO" as PatronDuplicadoDTO
+  component "PatronValidadoDTO" as PatronValidadoDTO
+  component "ValidarCasillaDTO" as ValidarCasillaDTO
+  component "ValidarPatronDTO" as ValidarPatronDTO
+  component "ValidarVictoriaDTO" as ValidarVictoriaDTO
+  component "VictoriaValidadaDTO" as VictoriaValidadaDTO
+  component "CasillaValidadaDTO" as CasillaValidadaDTO
+}
+note right of JarComun
+  Rol en el estilo asignado: Contratos: Evento, Tema y DTOs compartidos.
+  Paquetes incluidos: comun.evento, comun.tema, comun.dto
+end note
+
+
+' Referencias externas.
+component "Broker" as Broker <<referencia>>
+component "GestorSuscriptores" as Gestor <<referencia>>
+component "Suscriptor" as Suscriptor <<referencia>>
+component "Fachada" as FachadaDominio <<referencia>>
+component "Griton" as Griton <<referencia>>
+component "FachadaJuego" as FachadaJuego <<referencia>>
+component "ManejadorSocket" as Manejador <<referencia>>
+
+Evento ..> Tema
+PartidaDTO ..> CartaDTO
+PartidaDTO ..> JugadorDTO
+CasillaValidadaDTO ..> ValidarCasillaDTO
+PatronValidadoDTO ..> ValidarPatronDTO
+PatronDuplicadoDTO ..> ValidarPatronDTO
+VictoriaValidadaDTO ..> ValidarVictoriaDTO
+
+Broker ..> Evento
+Broker ..> Tema
+Gestor ..> Tema
+Suscriptor ..> Tema
+FachadaDominio ..> Evento
+FachadaDominio ..> CartaDTO
+FachadaDominio ..> JugadorDTO
+FachadaDominio ..> PartidaDTO
+FachadaDominio ..> PartidaTerminadaDTO
+FachadaDominio ..> PatronDuplicadoDTO
+FachadaDominio ..> PatronValidadoDTO
+FachadaDominio ..> ValidarCasillaDTO
+FachadaDominio ..> ValidarPatronDTO
+FachadaDominio ..> ValidarVictoriaDTO
+FachadaDominio ..> VictoriaValidadaDTO
+FachadaDominio ..> CasillaValidadaDTO
+Griton ..> Evento
+Griton ..> CartaDTO
+FachadaJuego ..> Evento
+FachadaJuego ..> ValidarCasillaDTO
+FachadaJuego ..> ValidarPatronDTO
+FachadaJuego ..> ValidarVictoriaDTO
+FachadaJuego ..> CasillaValidadaDTO
+FachadaJuego ..> PatronValidadoDTO
+FachadaJuego ..> VictoriaValidadaDTO
+Manejador ..> Evento
+Manejador ..> CartaDTO
+Manejador ..> JugadorDTO
+Manejador ..> PartidaDTO
+Manejador ..> PartidaTerminadaDTO
+Manejador ..> PatronDuplicadoDTO
+Manejador ..> PatronValidadoDTO
+Manejador ..> CasillaValidadaDTO
+Manejador ..> VictoriaValidadaDTO
+
+@enduml

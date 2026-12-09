@@ -1,0 +1,94 @@
+@startuml
+' Formato: PlantUML
+' Diagrama de paquetes: solo paquetes y sus dependencias.
+title Diagrama de paquetes
+
+package "ensamblador" as PEnsamblador {}
+package "broker" as PBroker {}
+package "comun" as PComun {}
+package "comun.dto" as PComunDto {}
+package "comun.evento" as PComunEvento {}
+package "comun.tema" as PComunTema {}
+package "serializador" as PSerializador {}
+package "red.api" as PRedApi {}
+package "red" as PRed {}
+package "red.recepcion" as PRedRecepcion {}
+package "red.envio" as PRedEnvio {}
+package "red.observadores" as PRedObservadores {}
+package "dominio" as PDominio {}
+package "dominio.fachada" as PDominioFachada {}
+package "dominio.griton" as PDominioGriton {}
+package "dominio.negocios" as PDominioNegocios {}
+package "dominio.negocios.modelo" as PDominioModelo {}
+package "juego" as PJuego {}
+package "juego.controlador" as PJuegoControlador {}
+package "juego.fachada" as PJuegoFachada {}
+package "juego.manejador" as PJuegoManejador {}
+package "juego.modelo" as PJuegoModelo {}
+package "juego.observador" as PJuegoObservador {}
+package "juego.vista" as PJuegoVista {}
+
+PEnsamblador ..> PBroker
+PEnsamblador ..> PComunTema
+PEnsamblador ..> PDominioFachada
+PEnsamblador ..> PDominioGriton
+PEnsamblador ..> PDominioNegocios
+PEnsamblador ..> PJuegoControlador
+PEnsamblador ..> PJuegoFachada
+PEnsamblador ..> PJuegoManejador
+PEnsamblador ..> PJuegoModelo
+PEnsamblador ..> PJuegoVista
+PEnsamblador ..> PRedRecepcion
+PEnsamblador ..> PRedEnvio
+PEnsamblador ..> PSerializador
+
+PBroker ..> PComunDto
+PBroker ..> PComunEvento
+PBroker ..> PComunTema
+PBroker ..> PRedApi
+PBroker ..> PSerializador
+
+PDominioFachada ..> PComunDto
+PDominioFachada ..> PComunEvento
+PDominioFachada ..> PComunTema
+PDominioFachada ..> PDominioNegocios
+PDominioFachada ..> PDominioModelo
+PDominioFachada ..> PRedApi
+PDominioFachada ..> PSerializador
+
+PDominioGriton ..> PComunDto
+PDominioGriton ..> PComunEvento
+PDominioGriton ..> PComunTema
+PDominioGriton ..> PDominioNegocios
+PDominioGriton ..> PDominioModelo
+PDominioGriton ..> PRedApi
+PDominioGriton ..> PSerializador
+
+PDominioNegocios ..> PDominioModelo
+
+PRedRecepcion ..> PRedApi
+PRedRecepcion ..> PRedObservadores
+PRedEnvio ..> PRedApi
+PRedEnvio ..> PRedObservadores
+
+PJuegoFachada ..> PComunDto
+PJuegoFachada ..> PComunEvento
+PJuegoFachada ..> PComunTema
+PJuegoFachada ..> PJuegoModelo
+PJuegoFachada ..> PRedApi
+PJuegoFachada ..> PSerializador
+
+PJuegoManejador ..> PComunDto
+PJuegoManejador ..> PComunEvento
+PJuegoManejador ..> PComunTema
+PJuegoManejador ..> PJuegoModelo
+PJuegoManejador ..> PRedApi
+PJuegoManejador ..> PSerializador
+
+PJuegoControlador ..> PJuegoModelo
+PJuegoObservador ..> PJuegoModelo
+PJuegoVista ..> PJuegoControlador
+PJuegoVista ..> PJuegoModelo
+PJuegoVista ..> PJuegoObservador
+
+@enduml

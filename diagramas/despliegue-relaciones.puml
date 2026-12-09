@@ -1,0 +1,51 @@
+@startuml
+' Formato: PlantUML
+' Diagrama de relaciones entre los nodos principales del despliegue.
+' Solo nodos y communication paths <<TCP>>, sin componentes internos.
+title Relaciones entre nodos principales
+
+left to right direction
+
+skinparam nodesep 35
+skinparam ranksep 55
+
+note as NotaRelaciones
+  Las flechas son Communication Paths <<TCP>>.
+  El puerto y el contenido se indican en la etiqueta.
+  Para ver componentes, artefactos e interfaces, usar
+  despliegue-broker.puml, despliegue-dominio.puml,
+  despliegue-juego1.puml o despliegue-juego2.puml.
+end note
+
+node "Host del broker" as HostBroker <<device>> {
+  node "JVM broker (puerto 9000)" as EnvBroker <<execution environment>>
+}
+
+node "Host del dominio" as HostDominio <<device>> {
+  node "JVM dominio (puerto 9001)" as EnvDominio <<execution environment>>
+}
+
+node "Host del juego 1" as HostJuego1 <<device>> {
+  node "JVM juego 1 (puerto 9002)" as EnvJuego1 <<execution environment>>
+}
+
+node "Host del juego 2" as HostJuego2 <<device>> {
+  node "JVM juego 2 (puerto 9004)" as EnvJuego2 <<execution environment>>
+}
+
+EnvJuego1 --> EnvBroker : <<TCP>> puerto 9000\nJUEGO_VALIDAR_* + idSolicitud
+EnvJuego2 --> EnvBroker : <<TCP>> puerto 9000\nJUEGO_VALIDAR_* + idSolicitud
+
+EnvBroker --> EnvDominio : <<TCP>> puerto 9001\nJUEGO_VALIDAR_* reenviados
+
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_INICIAR_PARTIDA / DOMINIO_CANTAR_CARTA
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_*_VALIDADA / INVALIDADA / PATRON_DUPLICADO
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_PARTIDA_TERMINADA - victoria o cartas
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_FIN_CARTAS
+
+EnvBroker --> EnvDominio : <<TCP>> puerto 9001\nDOMINIO_FIN_CARTAS reenviado
+
+EnvBroker --> EnvJuego1 : <<TCP>> puerto 9002\nDOMINIO_* de partida
+EnvBroker --> EnvJuego2 : <<TCP>> puerto 9004\nDOMINIO_* de partida
+
+@enduml

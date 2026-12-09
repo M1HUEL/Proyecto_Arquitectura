@@ -1,0 +1,100 @@
+flowchart TB
+  %% Formato: Mermaid
+  %% Estilo asignado: pub/sub con broker sobre TCP, organizado por capas.
+  %% Modo local: los cuatro nodos lógicos viven en el mismo host/JVM y se distinguen por puerto.
+
+  subgraph HostBroker["Host del broker - infraestructura pub/sub"]
+    subgraph Broker["Broker - modo broker - localhost:9000<br/>Descripción: recibe Eventos, los serializa y los entrega a los suscriptores según Tema"]
+      MainBroker["ensamblador.Main<br/>Rol: arranca el modo broker<br/>Paquete: ensamblador"]
+      NucleoBroker["broker.Broker + GestorSuscriptores + Suscriptor<br/>Rol: enrutar por Tema y administrar destinos"]
+      EntradaBroker["red.recepcion.Receptor / ServidorTCP<br/>Rol: entrada TCP de eventos"]
+      SalidaBroker["red.envio.Dispatcher / ClienteTCP<br/>Rol: salida TCP hacia suscriptores"]
+      SerBroker["serializador.Serializador<br/>Rol: convertir entre Evento y bytes"]
+      ReqBroker["Instalación:<br/>Java 26 (compilado con --release 26)<br/>jars: ensamblador, broker, comun, red, red-api, serializador<br/>puerto 9000 libre<br/>alcance TCP desde dominio y juegos"]
+
+      MainBroker --> NucleoBroker
+      MainBroker --> EntradaBroker
+      MainBroker --> SalidaBroker
+      MainBroker --> SerBroker
+      NucleoBroker -.-> ReqBroker
+    end
+  end
+
+  subgraph HostDominio["Host del dominio - núcleo de reglas"]
+    subgraph Dominio["Dominio - modo dominio - localhost:9001<br/>Descripción: aplica reglas de juego, publica resultados y consume DOMINIO_FIN_CARTAS"]
+      MainDominio["ensamblador.Main<br/>Rol: arma el modo dominio<br/>Paquete: ensamblador"]
+      FachadaDominio["dominio.fachada.Fachada<br/>Rol: procesar Evento y publicar eventos por Tema"]
+      Negocios["FachadaNegocios + Partida + Jugador + Tablero<br/>Rol: casillas, patrones, puntaje y victoria"]
+      Griton["dominio.griton.Griton<br/>Rol: cantar cartas y detectar agotamiento del mazo"]
+      EntradaDominio["red.recepcion.Receptor / ServidorTCP<br/>Rol: entrada TCP desde el broker"]
+      SalidaDominio["red.envio.Dispatcher / ClienteTCP<br/>Rol: salida TCP hacia el broker"]
+      SerDominio["serializador.Serializador<br/>Rol: convertir entre Evento y bytes"]
+      ReqDominio["Instalación:<br/>Java 26<br/>jars: ensamblador, dominio, comun, red, red-api, serializador<br/>puerto 9001 libre<br/>acceso TCP al broker:9000<br/>lista de nombres de jugadores"]
+
+      MainDominio --> FachadaDominio
+      FachadaDominio --> Negocios
+      Griton --> Negocios
+      MainDominio --> Griton
+      MainDominio --> EntradaDominio
+      MainDominio --> SalidaDominio
+      MainDominio --> SerDominio
+      FachadaDominio -.-> ReqDominio
+    end
+  end
+
+  subgraph HostJuego1["Host del juego 1 - cliente Swing"]
+    subgraph Juego1["Juego 1 - modo juego - localhost:9002<br/>Descripción: envía validaciones y muestra el estado de la partida al Jugador 1"]
+      MainJuego1["ensamblador.Main<br/>Rol: arma el modo juego<br/>Paquete: ensamblador"]
+      FachadaJuego1["juego.fachada.FachadaJuego<br/>Rol: enviar JUEGO_VALIDAR_* y completar la espera"]
+      ModeloJuego1["ModeloJuego + ManejadorSocket<br/>Rol: estado local y entrega de eventos al hilo de Swing"]
+      VistaJuego1["VistaJuego + ControladorJuego<br/>Rol: interfaz gráfica y acciones del jugador"]
+      EntradaJuego1["red.recepcion.Receptor / ServidorTCP<br/>Rol: entrada TCP desde el broker"]
+      SalidaJuego1["red.envio.Dispatcher / ClienteTCP<br/>Rol: salida TCP hacia el broker"]
+      SerJuego1["serializador.Serializador<br/>Rol: convertir entre Evento y bytes"]
+      ReqJuego1["Instalación:<br/>Java 26 con entorno gráfico para Swing<br/>jars: ensamblador, juego, comun, red, red-api, serializador<br/>puerto 9002 libre<br/>acceso TCP al broker:9000"]
+
+      MainJuego1 --> FachadaJuego1
+      FachadaJuego1 --> ModeloJuego1
+      ModeloJuego1 --> VistaJuego1
+      MainJuego1 --> EntradaJuego1
+      MainJuego1 --> SalidaJuego1
+      MainJuego1 --> SerJuego1
+      VistaJuego1 -.-> ReqJuego1
+    end
+  end
+
+  subgraph HostJuego2["Host del juego 2 - cliente Swing"]
+    subgraph Juego2["Juego 2 - modo juego - localhost:9004<br/>Descripción: envía validaciones y muestra el estado de la partida al Jugador 2"]
+      MainJuego2["ensamblador.Main<br/>Rol: arma el modo juego<br/>Paquete: ensamblador"]
+      FachadaJuego2["juego.fachada.FachadaJuego<br/>Rol: enviar JUEGO_VALIDAR_* y completar la espera"]
+      ModeloJuego2["ModeloJuego + ManejadorSocket<br/>Rol: estado local y entrega de eventos al hilo de Swing"]
+      VistaJuego2["VistaJuego + ControladorJuego<br/>Rol: interfaz gráfica y acciones del jugador"]
+      EntradaJuego2["red.recepcion.Receptor / ServidorTCP<br/>Rol: entrada TCP desde el broker"]
+      SalidaJuego2["red.envio.Dispatcher / ClienteTCP<br/>Rol: salida TCP hacia el broker"]
+      SerJuego2["serializador.Serializador<br/>Rol: convertir entre Evento y bytes"]
+      ReqJuego2["Instalación:<br/>Java 26 con entorno gráfico para Swing<br/>jars: ensamblador, juego, comun, red, red-api, serializador<br/>puerto 9004 libre<br/>acceso TCP al broker:9000"]
+
+      MainJuego2 --> FachadaJuego2
+      FachadaJuego2 --> ModeloJuego2
+      ModeloJuego2 --> VistaJuego2
+      MainJuego2 --> EntradaJuego2
+      MainJuego2 --> SalidaJuego2
+      MainJuego2 --> SerJuego2
+      VistaJuego2 -.-> ReqJuego2
+    end
+  end
+
+  Juego1 -->|JUEGO_VALIDAR_* con idSolicitud| Broker
+  Juego2 -->|JUEGO_VALIDAR_* con idSolicitud| Broker
+
+  Broker -->|JUEGO_VALIDAR_* reenviados| Dominio
+
+  Dominio -->|DOMINIO_INICIAR_PARTIDA / DOMINIO_CANTAR_CARTA| Broker
+  Dominio -->|DOMINIO_*_VALIDADA / DOMINIO_*_INVALIDADA / DOMINIO_PATRON_DUPLICADO| Broker
+  Dominio -->|DOMINIO_PARTIDA_TERMINADA - victoria o cartas| Broker
+  Dominio -->|DOMINIO_FIN_CARTAS| Broker
+
+  Broker -->|DOMINIO_FIN_CARTAS reenviado| Dominio
+
+  Broker -->|DOMINIO_* de partida| Juego1
+  Broker -->|DOMINIO_* de partida| Juego2

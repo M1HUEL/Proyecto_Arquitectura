@@ -1,0 +1,458 @@
+@startuml
+' Formato: PlantUML
+' Aterrizado a notación UML/StarUML:
+'   node <<device>>, node <<execution environment>>, artifact, component,
+'   relaciones <<deploy>> y communication paths <<TCP>>.
+'   Main NO es componente: es el punto de entrada y se documenta
+'   como nota sobre ensamblador.jar.
+'   Un componente por clase. El puerto va entre paréntesis, sin dos puntos.
+title Diagrama de despliegue - vista UML/StarUML
+
+left to right direction
+
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam noteBackgroundColor #FFF8DC
+
+note as NotaStarUML
+  Convención usada:
+  - Device: host físico o lógico
+  - Execution Environment: JVM/proceso con puerto
+  - Artifact: jar instalado
+  - Component: una clase por elemento
+  - ..|> : el componente realiza la interfaz
+  - ..> : el componente depende de otro
+  - <<deploy>> : jar desplegado en la JVM
+  - <<TCP>> : Communication Path entre JVMs
+end note
+
+node "Host del broker" as HostBroker <<device>> {
+  node "JVM broker (puerto 9000)" as EnvBroker <<execution environment>> {
+    component "Broker" as CompBroker
+    component "GestorSuscriptores" as CompGestor
+    component "Suscriptor" as CompSuscriptor
+    component "Receptor" as CompReceptorBroker
+    component "ServidorTCP" as CompServidorBroker
+    component "Dispatcher" as CompDispatcherBroker
+    component "ClienteTCP" as CompClienteBroker
+    component "Serializador" as CompSerBroker
+
+    interface "IReceptorExterno" as IRecExtBroker
+    interface "IDispatcher" as IDispBroker
+    interface "ISerializador" as ISerBroker
+    interface "ObservadorReceptor" as ObsRecBroker
+    interface "ObservadorDispatcher" as ObsDispBroker
+
+    CompBroker ..|> IRecExtBroker
+    CompBroker ..> CompGestor
+    CompBroker ..> CompSuscriptor
+    CompBroker ..> IDispBroker
+    CompBroker ..> ISerBroker
+    CompGestor ..> CompSuscriptor
+
+    CompReceptorBroker ..|> ObsRecBroker
+    CompReceptorBroker ..> CompServidorBroker
+    CompReceptorBroker ..> IRecExtBroker
+    CompServidorBroker ..> ObsRecBroker
+
+    CompDispatcherBroker ..|> IDispBroker
+    CompDispatcherBroker ..> CompClienteBroker
+    CompDispatcherBroker ..> ObsDispBroker
+    CompClienteBroker ..|> ObsDispBroker
+
+    CompSerBroker ..|> ISerBroker
+  }
+
+  artifact "ensamblador.jar" as ArtEnsBroker
+  artifact "broker.jar" as ArtBrokerJar
+  artifact "comun.jar" as ArtComunBroker
+  artifact "red.jar" as ArtRedBroker
+  artifact "red-api.jar" as ArtRedApiBroker
+  artifact "serializador.jar" as ArtSerBroker
+
+  ArtEnsBroker ..> EnvBroker : <<deploy>>
+  ArtBrokerJar ..> EnvBroker : <<deploy>>
+  ArtComunBroker ..> EnvBroker : <<deploy>>
+  ArtRedBroker ..> EnvBroker : <<deploy>>
+  ArtRedApiBroker ..> EnvBroker : <<deploy>>
+  ArtSerBroker ..> EnvBroker : <<deploy>>
+
+  note right of ArtEnsBroker
+    Punto de entrada del modo broker.
+    Crea Broker, Receptor, Dispatcher y Serializador
+    y registra los suscriptores por Tema.
+  end note
+}
+
+note right of HostBroker
+  Descripción:
+  Middleware pub/sub. Recibe Eventos, los serializa
+  y los entrega a los suscriptores según Tema.
+
+  Instalación:
+  - Java 26 (compilado con --release 26)
+  - jars: ensamblador, broker, comun, red,
+    red-api, serializador
+  - puerto 9000 libre
+  - acceso TCP desde el dominio y los juegos
+end note
+
+node "Host del dominio" as HostDominio <<device>> {
+  node "JVM dominio (puerto 9001)" as EnvDominio <<execution environment>> {
+    component "Fachada" as CompFachadaDominio
+    component "FachadaNegocios" as CompFachadaNegocios
+    component "Griton" as CompGriton
+    component "Partida" as CompPartida
+    component "Jugador" as CompJugadorDominio
+    component "Tablero" as CompTablero
+    component "Patron" as CompPatronDominio
+    component "Casilla" as CompCasilla
+    component "Carta" as CompCartaDominio
+    component "Baraja" as CompBaraja
+    component "Mazo" as CompMazo
+    component "Receptor" as CompReceptorDominio
+    component "ServidorTCP" as CompServidorDominio
+    component "Dispatcher" as CompDispatcherDominio
+    component "ClienteTCP" as CompClienteDominio
+    component "Serializador" as CompSerDominio
+
+    interface "IFachada" as IFachadaDominio
+    interface "IFachadaNegocios" as IFachadaNegocios
+    interface "IGriton" as IGriton
+    interface "IReceptorExterno" as IRecExtDominio
+    interface "IDispatcher" as IDispDominio
+    interface "ISerializador" as ISerDominio
+    interface "ObservadorReceptor" as ObsRecDominio
+    interface "ObservadorDispatcher" as ObsDispDominio
+
+    CompFachadaDominio ..|> IFachadaDominio
+    CompFachadaDominio ..|> IRecExtDominio
+    CompFachadaDominio ..> IFachadaNegocios
+    CompFachadaDominio ..> IDispDominio
+    CompFachadaDominio ..> ISerDominio
+    CompFachadaDominio ..> CompJugadorDominio
+    CompFachadaDominio ..> CompPatronDominio
+    CompFachadaDominio ..> CompTablero
+
+    CompGriton ..|> IGriton
+    CompGriton ..> IFachadaNegocios
+    CompGriton ..> IDispDominio
+    CompGriton ..> ISerDominio
+    CompGriton ..> CompCartaDominio
+
+    CompFachadaNegocios ..|> IFachadaNegocios
+    CompFachadaNegocios ..> CompPartida
+    CompFachadaNegocios ..> CompBaraja
+    CompFachadaNegocios ..> CompCartaDominio
+    CompFachadaNegocios ..> CompJugadorDominio
+    CompFachadaNegocios ..> CompMazo
+
+    CompPartida ..> CompMazo
+    CompPartida ..> CompJugadorDominio
+    CompPartida ..> CompTablero
+    CompPartida ..> CompPatronDominio
+    CompPartida ..> CompCasilla
+    CompJugadorDominio ..> CompTablero
+    CompJugadorDominio ..> CompPatronDominio
+    CompTablero ..> CompCasilla
+    CompTablero ..> CompPatronDominio
+    CompCasilla ..> CompCartaDominio
+    CompBaraja ..> CompCartaDominio
+    CompMazo ..> CompCartaDominio
+
+    CompReceptorDominio ..|> ObsRecDominio
+    CompReceptorDominio ..> CompServidorDominio
+    CompReceptorDominio ..> IRecExtDominio
+    CompServidorDominio ..> ObsRecDominio
+
+    CompDispatcherDominio ..|> IDispDominio
+    CompDispatcherDominio ..> CompClienteDominio
+    CompDispatcherDominio ..> ObsDispDominio
+    CompClienteDominio ..|> ObsDispDominio
+
+    CompSerDominio ..|> ISerDominio
+  }
+
+  artifact "ensamblador.jar" as ArtEnsDominio
+  artifact "dominio.jar" as ArtDominioJar
+  artifact "comun.jar" as ArtComunDominio
+  artifact "red.jar" as ArtRedDominio
+  artifact "red-api.jar" as ArtRedApiDominio
+  artifact "serializador.jar" as ArtSerDominio
+
+  ArtEnsDominio ..> EnvDominio : <<deploy>>
+  ArtDominioJar ..> EnvDominio : <<deploy>>
+  ArtComunDominio ..> EnvDominio : <<deploy>>
+  ArtRedDominio ..> EnvDominio : <<deploy>>
+  ArtRedApiDominio ..> EnvDominio : <<deploy>>
+  ArtSerDominio ..> EnvDominio : <<deploy>>
+
+  note right of ArtEnsDominio
+    Punto de entrada del modo dominio.
+    Crea FachadaNegocios, Fachada, Griton,
+    Receptor, Dispatcher y Serializador.
+  end note
+}
+
+note right of HostDominio
+  Descripción:
+  Núcleo de reglas. Procesa validaciones, publica
+  resultados y consume DOMINIO_FIN_CARTAS.
+
+  Instalación:
+  - Java 26 (compilado con --release 26)
+  - jars: ensamblador, dominio, comun, red,
+    red-api, serializador
+  - puerto 9001 libre
+  - acceso TCP al broker en el puerto 9000
+  - lista de nombres de jugadores
+end note
+
+node "Host del juego 1" as HostJuego1 <<device>> {
+  node "JVM juego 1 (puerto 9002)" as EnvJuego1 <<execution environment>> {
+    component "FachadaJuego" as CompFachadaJuego1
+    component "ModeloJuego" as CompModeloJuego1
+    component "ManejadorSocket" as CompManejador1
+    component "ControladorJuego" as CompControlador1
+    component "VistaJuego" as CompVista1
+    component "PanelJugador" as CompPanelJugador1
+    component "PanelAcciones" as CompPanelAcciones1
+    component "DialogoGanador" as CompDialogo1
+    component "Carta" as CompCartaJuego1
+    component "Jugador" as CompJugadorJuego1
+    component "Patron" as CompPatronJuego1
+    component "TipoMensaje" as CompTipoMensaje1
+    component "Receptor" as CompReceptorJuego1
+    component "ServidorTCP" as CompServidorJuego1
+    component "Dispatcher" as CompDispatcherJuego1
+    component "ClienteTCP" as CompClienteJuego1
+    component "Serializador" as CompSerJuego1
+
+    interface "IFachada" as IFachadaJuego1
+    interface "IManejador" as IManejador1
+    interface "IModelo" as IModelo1
+    interface "IObservador" as IObservador1
+    interface "IReceptorExterno" as IRecExtJuego1
+    interface "IDispatcher" as IDispJuego1
+    interface "ISerializador" as ISerJuego1
+    interface "ObservadorReceptor" as ObsRecJuego1
+    interface "ObservadorDispatcher" as ObsDispJuego1
+
+    CompFachadaJuego1 ..|> IFachadaJuego1
+    CompFachadaJuego1 ..|> IRecExtJuego1
+    CompFachadaJuego1 ..> IDispJuego1
+    CompFachadaJuego1 ..> ISerJuego1
+    CompFachadaJuego1 ..> CompCartaJuego1
+    CompFachadaJuego1 ..> CompJugadorJuego1
+    CompFachadaJuego1 ..> CompPatronJuego1
+
+    CompModeloJuego1 ..|> IModelo1
+    CompModeloJuego1 ..> IFachadaJuego1
+    CompModeloJuego1 ..> IObservador1
+
+    CompManejador1 ..|> IManejador1
+    CompManejador1 ..|> IRecExtJuego1
+    CompManejador1 ..> CompModeloJuego1
+    CompManejador1 ..> ISerJuego1
+
+    CompControlador1 ..> CompModeloJuego1
+    CompControlador1 ..> CompJugadorJuego1
+    CompControlador1 ..> CompPatronJuego1
+
+    CompVista1 ..|> IObservador1
+    CompVista1 ..> CompControlador1
+    CompVista1 ..> IModelo1
+    CompVista1 ..> CompJugadorJuego1
+    CompVista1 ..> CompPatronJuego1
+    CompVista1 ..> CompTipoMensaje1
+    CompVista1 ..> CompPanelJugador1
+    CompVista1 ..> CompPanelAcciones1
+    CompVista1 ..> CompDialogo1
+
+    CompPanelJugador1 ..> CompControlador1
+    CompPanelJugador1 ..> IModelo1
+    CompPanelAcciones1 ..> CompControlador1
+    CompPanelAcciones1 ..> IModelo1
+    CompDialogo1 ..> CompJugadorJuego1
+    CompDialogo1 ..> CompTipoMensaje1
+
+    CompReceptorJuego1 ..|> ObsRecJuego1
+    CompReceptorJuego1 ..> CompServidorJuego1
+    CompReceptorJuego1 ..> IRecExtJuego1
+    CompServidorJuego1 ..> ObsRecJuego1
+
+    CompDispatcherJuego1 ..|> IDispJuego1
+    CompDispatcherJuego1 ..> CompClienteJuego1
+    CompDispatcherJuego1 ..> ObsDispJuego1
+    CompClienteJuego1 ..|> ObsDispJuego1
+
+    CompSerJuego1 ..|> ISerJuego1
+  }
+
+  artifact "ensamblador.jar" as ArtEnsJuego1
+  artifact "juego.jar" as ArtJuegoJar1
+  artifact "comun.jar" as ArtComunJuego1
+  artifact "red.jar" as ArtRedJuego1
+  artifact "red-api.jar" as ArtRedApiJuego1
+  artifact "serializador.jar" as ArtSerJuego1
+
+  ArtEnsJuego1 ..> EnvJuego1 : <<deploy>>
+  ArtJuegoJar1 ..> EnvJuego1 : <<deploy>>
+  ArtComunJuego1 ..> EnvJuego1 : <<deploy>>
+  ArtRedJuego1 ..> EnvJuego1 : <<deploy>>
+  ArtRedApiJuego1 ..> EnvJuego1 : <<deploy>>
+  ArtSerJuego1 ..> EnvJuego1 : <<deploy>>
+
+  note right of ArtEnsJuego1
+    Punto de entrada del modo juego.
+    Crea FachadaJuego, ModeloJuego, ManejadorSocket,
+    VistaJuego, ControladorJuego, Receptor,
+    Dispatcher y Serializador.
+  end note
+}
+
+note right of HostJuego1
+  Descripción:
+  Cliente Swing del Jugador 1. Envía validaciones
+  y muestra tablero, mensajes y ganador.
+
+  Instalación:
+  - Java 26 con entorno gráfico para Swing
+  - jars: ensamblador, juego, comun, red,
+    red-api, serializador
+  - puerto 9002 libre
+  - acceso TCP al broker en el puerto 9000
+end note
+
+node "Host del juego 2" as HostJuego2 <<device>> {
+  node "JVM juego 2 (puerto 9004)" as EnvJuego2 <<execution environment>> {
+    component "FachadaJuego" as CompFachadaJuego2
+    component "ModeloJuego" as CompModeloJuego2
+    component "ManejadorSocket" as CompManejador2
+    component "ControladorJuego" as CompControlador2
+    component "VistaJuego" as CompVista2
+    component "PanelJugador" as CompPanelJugador2
+    component "PanelAcciones" as CompPanelAcciones2
+    component "DialogoGanador" as CompDialogo2
+    component "Carta" as CompCartaJuego2
+    component "Jugador" as CompJugadorJuego2
+    component "Patron" as CompPatronJuego2
+    component "TipoMensaje" as CompTipoMensaje2
+    component "Receptor" as CompReceptorJuego2
+    component "ServidorTCP" as CompServidorJuego2
+    component "Dispatcher" as CompDispatcherJuego2
+    component "ClienteTCP" as CompClienteJuego2
+    component "Serializador" as CompSerJuego2
+
+    interface "IFachada" as IFachadaJuego2
+    interface "IManejador" as IManejador2
+    interface "IModelo" as IModelo2
+    interface "IObservador" as IObservador2
+    interface "IReceptorExterno" as IRecExtJuego2
+    interface "IDispatcher" as IDispJuego2
+    interface "ISerializador" as ISerJuego2
+    interface "ObservadorReceptor" as ObsRecJuego2
+    interface "ObservadorDispatcher" as ObsDispJuego2
+
+    CompFachadaJuego2 ..|> IFachadaJuego2
+    CompFachadaJuego2 ..|> IRecExtJuego2
+    CompFachadaJuego2 ..> IDispJuego2
+    CompFachadaJuego2 ..> ISerJuego2
+    CompFachadaJuego2 ..> CompCartaJuego2
+    CompFachadaJuego2 ..> CompJugadorJuego2
+    CompFachadaJuego2 ..> CompPatronJuego2
+
+    CompModeloJuego2 ..|> IModelo2
+    CompModeloJuego2 ..> IFachadaJuego2
+    CompModeloJuego2 ..> IObservador2
+
+    CompManejador2 ..|> IManejador2
+    CompManejador2 ..|> IRecExtJuego2
+    CompManejador2 ..> CompModeloJuego2
+    CompManejador2 ..> ISerJuego2
+
+    CompControlador2 ..> CompModeloJuego2
+    CompControlador2 ..> CompJugadorJuego2
+    CompControlador2 ..> CompPatronJuego2
+
+    CompVista2 ..|> IObservador2
+    CompVista2 ..> CompControlador2
+    CompVista2 ..> IModelo2
+    CompVista2 ..> CompJugadorJuego2
+    CompVista2 ..> CompPatronJuego2
+    CompVista2 ..> CompTipoMensaje2
+    CompVista2 ..> CompPanelJugador2
+    CompVista2 ..> CompPanelAcciones2
+    CompVista2 ..> CompDialogo2
+
+    CompPanelJugador2 ..> CompControlador2
+    CompPanelJugador2 ..> IModelo2
+    CompPanelAcciones2 ..> CompControlador2
+    CompPanelAcciones2 ..> IModelo2
+    CompDialogo2 ..> CompJugadorJuego2
+    CompDialogo2 ..> CompTipoMensaje2
+
+    CompReceptorJuego2 ..|> ObsRecJuego2
+    CompReceptorJuego2 ..> CompServidorJuego2
+    CompReceptorJuego2 ..> IRecExtJuego2
+    CompServidorJuego2 ..> ObsRecJuego2
+
+    CompDispatcherJuego2 ..|> IDispJuego2
+    CompDispatcherJuego2 ..> CompClienteJuego2
+    CompDispatcherJuego2 ..> ObsDispJuego2
+    CompClienteJuego2 ..|> ObsDispJuego2
+
+    CompSerJuego2 ..|> ISerJuego2
+  }
+
+  artifact "ensamblador.jar" as ArtEnsJuego2
+  artifact "juego.jar" as ArtJuegoJar2
+  artifact "comun.jar" as ArtComunJuego2
+  artifact "red.jar" as ArtRedJuego2
+  artifact "red-api.jar" as ArtRedApiJuego2
+  artifact "serializador.jar" as ArtSerJuego2
+
+  ArtEnsJuego2 ..> EnvJuego2 : <<deploy>>
+  ArtJuegoJar2 ..> EnvJuego2 : <<deploy>>
+  ArtComunJuego2 ..> EnvJuego2 : <<deploy>>
+  ArtRedJuego2 ..> EnvJuego2 : <<deploy>>
+  ArtRedApiJuego2 ..> EnvJuego2 : <<deploy>>
+  ArtSerJuego2 ..> EnvJuego2 : <<deploy>>
+
+  note right of ArtEnsJuego2
+    Punto de entrada del modo juego.
+    Crea FachadaJuego, ModeloJuego, ManejadorSocket,
+    VistaJuego, ControladorJuego, Receptor,
+    Dispatcher y Serializador.
+  end note
+}
+
+note right of HostJuego2
+  Descripción:
+  Cliente Swing del Jugador 2. Envía validaciones
+  y muestra tablero, mensajes y ganador.
+
+  Instalación:
+  - Java 26 con entorno gráfico para Swing
+  - jars: ensamblador, juego, comun, red,
+    red-api, serializador
+  - puerto 9004 libre
+  - acceso TCP al broker en el puerto 9000
+end note
+
+EnvJuego1 --> EnvBroker : <<TCP>> puerto 9000\nJUEGO_VALIDAR_* + idSolicitud
+EnvJuego2 --> EnvBroker : <<TCP>> puerto 9000\nJUEGO_VALIDAR_* + idSolicitud
+
+EnvBroker --> EnvDominio : <<TCP>> puerto 9001\nJUEGO_VALIDAR_* reenviados
+
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_INICIAR_PARTIDA / DOMINIO_CANTAR_CARTA
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_*_VALIDADA / INVALIDADA / PATRON_DUPLICADO
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_PARTIDA_TERMINADA - victoria o cartas
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_FIN_CARTAS
+
+EnvBroker --> EnvDominio : <<TCP>> puerto 9001\nDOMINIO_FIN_CARTAS reenviado
+
+EnvBroker --> EnvJuego1 : <<TCP>> puerto 9002\nDOMINIO_* de partida
+EnvBroker --> EnvJuego2 : <<TCP>> puerto 9004\nDOMINIO_* de partida
+
+@enduml

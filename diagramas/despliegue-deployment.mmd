@@ -1,0 +1,96 @@
+deployment
+  %% Formato: Mermaid
+  %% Requiere renderer con soporte para el tipo deployment.
+  %% Estilo asignado: pub/sub con broker sobre TCP.
+
+  node HostBroker["Host del broker - infraestructura pub/sub"] {
+    node Broker["Nodo broker - localhost:9000<br/>Descripción: recibe Eventos, los serializa y los entrega a los suscriptores según Tema"] {
+      component MainBroker["ensamblador.Main - modo broker"]
+      component NucleoBroker["broker.Broker + GestorSuscriptores + Suscriptor - enruta por Tema"]
+      component EntradaBroker["red.recepcion.Receptor / ServidorTCP - entrada TCP"]
+      component SalidaBroker["red.envio.Dispatcher / ClienteTCP - salida TCP"]
+      component SerBroker["serializador.Serializador - Evento a bytes"]
+      component ReqBroker["Instalación: Java 26; jars ensamblador, broker, comun, red, red-api, serializador; puerto 9000 libre; acceso TCP desde dominio y juegos"]
+
+      MainBroker --> NucleoBroker
+      MainBroker --> EntradaBroker
+      MainBroker --> SalidaBroker
+      MainBroker --> SerBroker
+      NucleoBroker -.-> ReqBroker
+    }
+  }
+
+  node HostDominio["Host del dominio - núcleo de reglas"] {
+    node Dominio["Nodo dominio - localhost:9001<br/>Descripción: aplica reglas de juego, publica resultados y consume DOMINIO_FIN_CARTAS"] {
+      component MainDominio["ensamblador.Main - modo dominio"]
+      component FachadaDominio["dominio.fachada.Fachada - procesa Evento y publica por Tema"]
+      component Negocios["FachadaNegocios + Partida + Jugador + Tablero - casillas, patrones, puntos y victoria"]
+      component Griton["dominio.griton.Griton - canta cartas y detecta agotamiento del mazo"]
+      component EntradaDominio["red.recepcion.Receptor / ServidorTCP - entrada TCP desde el broker"]
+      component SalidaDominio["red.envio.Dispatcher / ClienteTCP - salida TCP hacia el broker"]
+      component SerDominio["serializador.Serializador - Evento a bytes"]
+      component ReqDominio["Instalación: Java 26; jars ensamblador, dominio, comun, red, red-api, serializador; puerto 9001 libre; acceso TCP al broker:9000; nombres de jugadores"]
+
+      MainDominio --> FachadaDominio
+      FachadaDominio --> Negocios
+      MainDominio --> Griton
+      Griton --> Negocios
+      MainDominio --> EntradaDominio
+      MainDominio --> SalidaDominio
+      MainDominio --> SerDominio
+      FachadaDominio -.-> ReqDominio
+    }
+  }
+
+  node HostJuego1["Host del juego 1 - cliente Swing"] {
+    node Juego1["Nodo juego 1 - localhost:9002<br/>Descripción: envía validaciones y muestra el estado de la partida al Jugador 1"] {
+      component MainJuego1["ensamblador.Main - modo juego"]
+      component FachadaJuego1["juego.fachada.FachadaJuego - envía JUEGO_VALIDAR_* y completa espera"]
+      component ModeloJuego1["ModeloJuego + ManejadorSocket - estado local y entrega al hilo Swing"]
+      component VistaJuego1["VistaJuego + ControladorJuego - interfaz gráfica y acciones"]
+      component EntradaJuego1["red.recepcion.Receptor / ServidorTCP - entrada TCP desde el broker"]
+      component SalidaJuego1["red.envio.Dispatcher / ClienteTCP - salida TCP hacia el broker"]
+      component SerJuego1["serializador.Serializador - Evento a bytes"]
+      component ReqJuego1["Instalación: Java 26 con Swing; jars ensamblador, juego, comun, red, red-api, serializador; puerto 9002 libre; acceso TCP al broker:9000"]
+
+      MainJuego1 --> FachadaJuego1
+      FachadaJuego1 --> ModeloJuego1
+      ModeloJuego1 --> VistaJuego1
+      MainJuego1 --> EntradaJuego1
+      MainJuego1 --> SalidaJuego1
+      MainJuego1 --> SerJuego1
+      VistaJuego1 -.-> ReqJuego1
+    }
+  }
+
+  node HostJuego2["Host del juego 2 - cliente Swing"] {
+    node Juego2["Nodo juego 2 - localhost:9004<br/>Descripción: envía validaciones y muestra el estado de la partida al Jugador 2"] {
+      component MainJuego2["ensamblador.Main - modo juego"]
+      component FachadaJuego2["juego.fachada.FachadaJuego - envía JUEGO_VALIDAR_* y completa espera"]
+      component ModeloJuego2["ModeloJuego + ManejadorSocket - estado local y entrega al hilo Swing"]
+      component VistaJuego2["VistaJuego + ControladorJuego - interfaz gráfica y acciones"]
+      component EntradaJuego2["red.recepcion.Receptor / ServidorTCP - entrada TCP desde el broker"]
+      component SalidaJuego2["red.envio.Dispatcher / ClienteTCP - salida TCP hacia el broker"]
+      component SerJuego2["serializador.Serializador - Evento a bytes"]
+      component ReqJuego2["Instalación: Java 26 con Swing; jars ensamblador, juego, comun, red, red-api, serializador; puerto 9004 libre; acceso TCP al broker:9000"]
+
+      MainJuego2 --> FachadaJuego2
+      FachadaJuego2 --> ModeloJuego2
+      ModeloJuego2 --> VistaJuego2
+      MainJuego2 --> EntradaJuego2
+      MainJuego2 --> SalidaJuego2
+      MainJuego2 --> SerJuego2
+      VistaJuego2 -.-> ReqJuego2
+    }
+  }
+
+  Juego1 --> Broker : TCP:9000 - JUEGO_VALIDAR_* + idSolicitud
+  Juego2 --> Broker : TCP:9000 - JUEGO_VALIDAR_* + idSolicitud
+  Broker --> Dominio : TCP:9001 - JUEGO_VALIDAR_* reenviados
+  Dominio --> Broker : TCP - DOMINIO_INICIAR_PARTIDA / DOMINIO_CANTAR_CARTA
+  Dominio --> Broker : TCP - DOMINIO_*_VALIDADA / INVALIDADA / PATRON_DUPLICADO
+  Dominio --> Broker : TCP - DOMINIO_PARTIDA_TERMINADA - victoria o cartas
+  Dominio --> Broker : TCP - DOMINIO_FIN_CARTAS
+  Broker --> Dominio : TCP:9001 - DOMINIO_FIN_CARTAS reenviado
+  Broker --> Juego1 : TCP:9002 - DOMINIO_* de partida
+  Broker --> Juego2 : TCP:9004 - DOMINIO_* de partida

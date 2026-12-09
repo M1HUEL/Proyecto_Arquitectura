@@ -1,0 +1,120 @@
+@startuml
+' Formato: PlantUML
+' Aterrizado a notación UML/StarUML:
+'   node <<device>>, node <<execution environment>>, artifact, component,
+'   relaciones <<deploy>> y communication paths <<TCP>>.
+'   Main NO es componente: es el punto de entrada y se documenta
+'   como nota sobre ensamblador.jar.
+'   Un componente por clase. El puerto va entre paréntesis, sin dos puntos.
+title Diagrama de despliegue - Nodo broker
+
+left to right direction
+
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam noteBackgroundColor #FFF8DC
+
+note as NotaStarUML
+  Convención usada:
+  - Device: host físico o lógico
+  - Execution Environment: JVM/proceso con puerto
+  - Artifact: jar instalado
+  - Component: una clase por elemento
+  - ..|> : el componente realiza la interfaz
+  - ..> : el componente depende de otro
+  - <<deploy>> : jar desplegado en la JVM
+  - <<TCP>> : Communication Path entre JVMs
+end note
+
+node "Host del broker" as HostBroker <<device>> {
+  node "JVM broker (puerto 9000)" as EnvBroker <<execution environment>> {
+    component "Broker" as CompBroker
+    component "GestorSuscriptores" as CompGestor
+    component "Suscriptor" as CompSuscriptor
+    component "Receptor" as CompReceptorBroker
+    component "ServidorTCP" as CompServidorBroker
+    component "Dispatcher" as CompDispatcherBroker
+    component "ClienteTCP" as CompClienteBroker
+    component "Serializador" as CompSerBroker
+
+    interface "IReceptorExterno" as IRecExtBroker
+    interface "IDispatcher" as IDispBroker
+    interface "ISerializador" as ISerBroker
+    interface "ObservadorReceptor" as ObsRecBroker
+    interface "ObservadorDispatcher" as ObsDispBroker
+
+    CompBroker ..|> IRecExtBroker
+    CompBroker ..> CompGestor
+    CompBroker ..> CompSuscriptor
+    CompBroker ..> IDispBroker
+    CompBroker ..> ISerBroker
+    CompGestor ..> CompSuscriptor
+
+    CompReceptorBroker ..|> ObsRecBroker
+    CompReceptorBroker ..> CompServidorBroker
+    CompReceptorBroker ..> IRecExtBroker
+    CompServidorBroker ..> ObsRecBroker
+
+    CompDispatcherBroker ..|> IDispBroker
+    CompDispatcherBroker ..> CompClienteBroker
+    CompDispatcherBroker ..> ObsDispBroker
+    CompClienteBroker ..|> ObsDispBroker
+
+    CompSerBroker ..|> ISerBroker
+  }
+
+  artifact "ensamblador.jar" as ArtEnsBroker
+  artifact "broker.jar" as ArtBrokerJar
+  artifact "comun.jar" as ArtComunBroker
+  artifact "red.jar" as ArtRedBroker
+  artifact "red-api.jar" as ArtRedApiBroker
+  artifact "serializador.jar" as ArtSerBroker
+
+  ArtEnsBroker ..> EnvBroker : <<deploy>>
+  ArtBrokerJar ..> EnvBroker : <<deploy>>
+  ArtComunBroker ..> EnvBroker : <<deploy>>
+  ArtRedBroker ..> EnvBroker : <<deploy>>
+  ArtRedApiBroker ..> EnvBroker : <<deploy>>
+  ArtSerBroker ..> EnvBroker : <<deploy>>
+
+  note right of ArtEnsBroker
+    Punto de entrada del modo broker.
+    Crea Broker, Receptor, Dispatcher y Serializador
+    y registra los suscriptores por Tema.
+  end note
+}
+
+note right of HostBroker
+  Descripción:
+  Middleware pub/sub. Recibe Eventos, los serializa
+  y los entrega a los suscriptores según Tema.
+
+  Instalación:
+  - Java 26 (compilado con --release 26)
+  - jars: ensamblador, broker, comun, red,
+    red-api, serializador
+  - puerto 9000 libre
+  - acceso TCP desde el dominio y los juegos
+end note
+
+' Nodos externos: solo referencia para las comunicaciones.
+node "Dominio (puerto 9001)" as EnvDominio <<device>>
+node "Juego 1 (puerto 9002)" as EnvJuego1 <<device>>
+node "Juego 2 (puerto 9004)" as EnvJuego2 <<device>>
+
+EnvJuego1 --> EnvBroker : <<TCP>> puerto 9000\nJUEGO_VALIDAR_* + idSolicitud
+EnvJuego2 --> EnvBroker : <<TCP>> puerto 9000\nJUEGO_VALIDAR_* + idSolicitud
+
+EnvBroker --> EnvDominio : <<TCP>> puerto 9001\nJUEGO_VALIDAR_* reenviados
+
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_INICIAR_PARTIDA / DOMINIO_CANTAR_CARTA
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_*_VALIDADA / INVALIDADA / PATRON_DUPLICADO
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_PARTIDA_TERMINADA - victoria o cartas
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_FIN_CARTAS
+
+EnvBroker --> EnvDominio : <<TCP>> puerto 9001\nDOMINIO_FIN_CARTAS reenviado
+
+EnvBroker --> EnvJuego1 : <<TCP>> puerto 9002\nDOMINIO_* de partida
+EnvBroker --> EnvJuego2 : <<TCP>> puerto 9004\nDOMINIO_* de partida
+
+@enduml

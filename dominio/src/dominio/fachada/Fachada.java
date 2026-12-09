@@ -2,22 +2,33 @@ package dominio.fachada;
 
 import comun.dto.CartaDTO;
 import comun.dto.CasillaValidadaDTO;
+import comun.dto.EstadoJugadorDTO;
 import comun.dto.JugadorDTO;
+import comun.dto.JugadorListoDTO;
+import comun.dto.JugadorSalioDTO;
+import comun.dto.PartidaCanceladaDTO;
 import comun.dto.PartidaDTO;
 import comun.dto.PartidaTerminadaDTO;
 import comun.dto.PatronDuplicadoDTO;
 import comun.dto.PatronValidadoDTO;
+import comun.dto.SalirPartidaDTO;
+import comun.dto.SeleccionTableroDTO;
+import comun.dto.TableroAsignadoDTO;
+import comun.dto.TableroInvalidoDTO;
+import comun.dto.TablerosDisponiblesDTO;
 import comun.dto.ValidarCasillaDTO;
 import comun.dto.ValidarPatronDTO;
 import comun.dto.ValidarVictoriaDTO;
 import comun.dto.VictoriaValidadaDTO;
 import comun.evento.Evento;
 import comun.tema.Tema;
+import dominio.griton.IGriton;
 import dominio.negocios.IFachadaNegocios;
 import dominio.negocios.modelo.Carta;
 import dominio.negocios.modelo.Jugador;
 import dominio.negocios.modelo.Patron;
 import dominio.negocios.modelo.Tablero;
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
 import red.api.IDispatcher;
@@ -27,6 +38,7 @@ import serializador.ISerializador;
 public class Fachada implements IFachada, IReceptorExterno {
 
   private final IFachadaNegocios negocios;
+  private final IGriton griton;
   private final IDispatcher dispatcher;
   private final ISerializador serializador;
   private final String hostBroker;
@@ -34,6 +46,11 @@ public class Fachada implements IFachada, IReceptorExterno {
 
   public Fachada(IFachadaNegocios negocios, IDispatcher dispatcher, ISerializador serializador,
     String hostBroker, int puertoBroker) {
+    this(negocios, null, dispatcher, serializador, hostBroker, puertoBroker);
+  }
+
+  public Fachada(IFachadaNegocios negocios, IGriton griton,
+    IDispatcher dispatcher, ISerializador serializador, String hostBroker, int puertoBroker) {
     if (negocios == null) {
       throw new IllegalArgumentException("La fachada de negocios no puede ser nula");
     }
@@ -50,6 +67,7 @@ public class Fachada implements IFachada, IReceptorExterno {
       throw new IllegalArgumentException("El puerto del broker no es válido");
     }
     this.negocios = negocios;
+    this.griton = griton;
     this.dispatcher = dispatcher;
     this.serializador = serializador;
     this.hostBroker = hostBroker;
@@ -67,8 +85,10 @@ public class Fachada implements IFachada, IReceptorExterno {
     if (jugadoresModelo.isEmpty()) {
       return;
     }
-    List<CartaDTO> cartas = this.negocios.obtenerCartas().stream().map(carta -> new CartaDTO(carta.obtenerNombre(), carta.obtenerImagen())).toList();
-    List<JugadorDTO> jugadores = jugadoresModelo.stream().map(jugador -> new JugadorDTO(jugador.obtenerId(), jugador.obtenerNombre())).toList();
+    List<CartaDTO> cartas = this.negocios.obtenerCartas().stream()
+      .map(carta -> new CartaDTO(carta.obtenerNombre(), carta.obtenerImagen())).toList();
+    List<JugadorDTO> jugadores = jugadoresModelo.stream()
+      .map(jugador -> new JugadorDTO(jugador.obtenerId(), jugador.obtenerNombre())).toList();
     List<List<CartaDTO>> tableros = jugadoresModelo.stream()
       .map(jugador -> Arrays.stream(jugador.obtenerTablero().obtenerCartas())
         .flatMap(Arrays::stream)
@@ -76,14 +96,89 @@ public class Fachada implements IFachada, IReceptorExterno {
         .toList())
       .toList();
     Tablero tablero = jugadoresModelo.get(0).obtenerTablero();
-    PartidaDTO partida = new PartidaDTO(cartas, jugadores, tablero.obtenerFilas(), tablero.obtenerColumnas(), tableros);
     this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
-      this.serializador.serializar(new Evento(Tema.DOMINIO_INICIAR_PARTIDA, partida)));
+      this.serializador.serializar(new Evento(Tema.DOMINIO_INICIAR_PARTIDA,
+        new PartidaDTO(cartas, jugadores, tablero.obtenerFilas(),
+          tablero.obtenerColumnas(), tableros))));
+  }
+
+  public void publicarEventoSeleccionTableros() {
+    List<Tablero> tablerosDisponibles = this.negocios.obtenerTableros();
+    if (tablerosDisponibles.isEmpty()) {
+      return;
+    }
+    List<List<CartaDTO>> tableros = tablerosDisponibles.stream()
+      .map(tablero -> Arrays.stream(tablero.obtenerCartas())
+        .flatMap(Arrays::stream)
+        .map(carta -> new CartaDTO(carta.obtenerNombre(), carta.obtenerImagen()))
+        .toList())
+      .toList();
+    List<JugadorDTO> jugadores = this.negocios.obtenerJugadores().stream()
+      .map(jugador -> new JugadorDTO(jugador.obtenerId(), jugador.obtenerNombre()))
+      .toList();
+    Tablero primero = tablerosDisponibles.get(0);
+    this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
+      this.serializador.serializar(new Evento(Tema.DOMINIO_TABLEROS_DISPONIBLES,
+        new TablerosDisponiblesDTO(tableros, jugadores,
+          primero.obtenerFilas(), primero.obtenerColumnas()))));
+  }
+
+  private void publicarEventoPartidaLista() {
+    List<Jugador> jugadoresModelo = this.negocios.obtenerJugadores();
+    if (jugadoresModelo.isEmpty()) {
+      return;
+    }
+    List<CartaDTO> cartas = this.negocios.obtenerCartas().stream()
+      .map(carta -> new CartaDTO(carta.obtenerNombre(), carta.obtenerImagen())).toList();
+    List<JugadorDTO> jugadores = jugadoresModelo.stream()
+      .map(jugador -> new JugadorDTO(jugador.obtenerId(), jugador.obtenerNombre())).toList();
+    List<List<CartaDTO>> tableros = jugadoresModelo.stream()
+      .map(jugador -> Arrays.stream(jugador.obtenerTablero().obtenerCartas())
+        .flatMap(Arrays::stream)
+        .map(carta -> new CartaDTO(carta.obtenerNombre(), carta.obtenerImagen()))
+        .toList())
+      .toList();
+    Tablero tablero = jugadoresModelo.get(0).obtenerTablero();
+    this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
+      this.serializador.serializar(new Evento(Tema.DOMINIO_PARTIDA_LISTA,
+        new PartidaDTO(cartas, jugadores, tablero.obtenerFilas(),
+          tablero.obtenerColumnas(), tableros))));
   }
 
   @Override
   public void procesar(Evento evento) {
     switch (evento.tema()) {
+      case JUEGO_SELECCIONAR_TABLERO -> {
+        SeleccionTableroDTO solicitud = evento.contenido(SeleccionTableroDTO.class);
+        boolean valido = this.negocios.seleccionarTablero(
+          solicitud.idJugador(), solicitud.indiceTablero());
+        if (valido) {
+          this.publicarEventoTableroAsignado(solicitud, evento.idSolicitud());
+        } else {
+          this.publicarEventoTableroInvalido(solicitud, evento.idSolicitud());
+        }
+      }
+      case JUEGO_CONFIRMAR_LISTO -> {
+        JugadorListoDTO solicitud = evento.contenido(JugadorListoDTO.class);
+        boolean valido = this.negocios.confirmarListo(solicitud.idJugador());
+        this.publicarEventoEstadoJugador(solicitud.idJugador(),
+          valido && this.negocios.estaListo(solicitud.idJugador()), evento.idSolicitud());
+        if (this.negocios.todosListos()) {
+          this.negocios.marcarIniciada();
+          this.publicarEventoPartidaLista();
+          this.publicarEventoInicioPartida();
+          if (this.griton != null) {
+            this.griton.iniciar();
+          }
+        }
+      }
+      case JUEGO_SALIR_PARTIDA -> {
+        SalirPartidaDTO solicitud = evento.contenido(SalirPartidaDTO.class);
+        if (this.negocios.salir(solicitud.idJugador())) {
+          this.publicarEventoJugadorSalio(solicitud.idJugador());
+          this.publicarEventoPartidaCancelada(solicitud.idJugador());
+        }
+      }
       case JUEGO_VALIDAR_CASILLA -> {
         ValidarCasillaDTO solicitud = evento.contenido(ValidarCasillaDTO.class);
         boolean valido = this.negocios.validarCasilla(solicitud.idJugador(), solicitud.fila(), solicitud.columna());
@@ -139,6 +234,39 @@ public class Fachada implements IFachada, IReceptorExterno {
       default -> {
       }
     }
+  }
+
+  private void publicarEventoTableroAsignado(SeleccionTableroDTO solicitud, String idSolicitud) {
+    this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
+      this.serializador.serializar(new Evento(Tema.DOMINIO_TABLERO_ASIGNADO,
+        new TableroAsignadoDTO(solicitud.idJugador(), solicitud.indiceTablero()),
+        idSolicitud)));
+  }
+
+  private void publicarEventoTableroInvalido(SeleccionTableroDTO solicitud, String idSolicitud) {
+    this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
+      this.serializador.serializar(new Evento(Tema.DOMINIO_TABLERO_INVALIDO,
+        new TableroInvalidoDTO(solicitud.idJugador(), solicitud.indiceTablero(),
+          "tablero_no_disponible"),
+        idSolicitud)));
+  }
+
+  private void publicarEventoEstadoJugador(String idJugador, boolean listo, String idSolicitud) {
+    this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
+      this.serializador.serializar(new Evento(Tema.DOMINIO_ESTADO_JUGADOR,
+        new EstadoJugadorDTO(idJugador, listo), idSolicitud)));
+  }
+
+  private void publicarEventoJugadorSalio(String idJugador) {
+    this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
+      this.serializador.serializar(new Evento(Tema.DOMINIO_JUGADOR_SALIO,
+        new JugadorSalioDTO(idJugador))));
+  }
+
+  private void publicarEventoPartidaCancelada(String idJugador) {
+    this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
+      this.serializador.serializar(new Evento(Tema.DOMINIO_PARTIDA_CANCELADA,
+        new PartidaCanceladaDTO(idJugador, "jugador_salio"))));
   }
 
   private int obtenerPuntos(String idJugador) {

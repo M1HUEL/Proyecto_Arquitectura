@@ -7,7 +7,7 @@ public class Jugador {
 
   private final String id;
   private final String nombre;
-  private final Tablero tablero;
+  private Tablero tablero;
   private final List<Patron> patrones = new ArrayList<>();
   private int puntos;
 
@@ -33,6 +33,13 @@ public class Jugador {
 
   public Tablero obtenerTablero() {
     return this.tablero;
+  }
+
+  public void establecerTablero(Tablero tablero) {
+    if (tablero == null) {
+      throw new IllegalArgumentException("El tablero del jugador no puede ser nulo");
+    }
+    this.tablero = tablero;
   }
 
   public boolean marcarCasilla(int fila, int columna) {

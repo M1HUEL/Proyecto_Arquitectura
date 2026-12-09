@@ -1,0 +1,48 @@
+@startuml
+' Formato: PlantUML
+' Vista general compacta para el editor web de PlantUML.
+' Muestra los cuatro nodos y sus relaciones sin componentes internos.
+title Vista general del despliegue
+
+left to right direction
+
+node "Broker (puerto 9000)" as Broker <<device>>
+node "Dominio (puerto 9001)" as Dominio <<device>>
+node "Juego 1 (puerto 9002)" as Juego1 <<device>>
+node "Juego 2 (puerto 9004)" as Juego2 <<device>>
+
+Juego1 --> Broker : <<TCP>> JUEGO_VALIDAR_* + idSolicitud
+Juego2 --> Broker : <<TCP>> JUEGO_VALIDAR_* + idSolicitud
+
+Broker --> Dominio : <<TCP>> validaciones reenviadas
+Dominio --> Broker : <<TCP>> resultados, duplicado y partida terminada
+Broker --> Dominio : <<TCP>> DOMINIO_FIN_CARTAS reenviado
+
+Broker --> Juego1 : <<TCP>> DOMINIO_* de partida
+Broker --> Juego2 : <<TCP>> DOMINIO_* de partida
+
+note bottom of Broker
+  Middleware pub/sub.
+  Java 26, jars ensamblador, broker, comun,
+  red, red-api y serializador.
+end note
+
+note bottom of Dominio
+  Núcleo de reglas.
+  Java 26, jars ensamblador, dominio, comun,
+  red, red-api y serializador.
+end note
+
+note bottom of Juego1
+  Cliente Swing del Jugador 1.
+  Java 26 con Swing, jars ensamblador, juego,
+  comun, red, red-api y serializador.
+end note
+
+note bottom of Juego2
+  Cliente Swing del Jugador 2.
+  Java 26 con Swing, jars ensamblador, juego,
+  comun, red, red-api y serializador.
+end note
+
+@enduml

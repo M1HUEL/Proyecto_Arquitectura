@@ -1,0 +1,151 @@
+@startuml
+' Formato: PlantUML
+' Aterrizado a notación UML/StarUML:
+'   node <<device>>, node <<execution environment>>, artifact, component,
+'   relaciones <<deploy>> y communication paths <<TCP>>.
+'   Main NO es componente: es el punto de entrada y se documenta
+'   como nota sobre ensamblador.jar.
+'   Un componente por clase. El puerto va entre paréntesis, sin dos puntos.
+title Diagrama de despliegue - Nodo juego 2
+
+left to right direction
+
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam noteBackgroundColor #FFF8DC
+
+note as NotaStarUML
+  Convención usada:
+  - Device: host físico o lógico
+  - Execution Environment: JVM/proceso con puerto
+  - Artifact: jar instalado
+  - Component: una clase por elemento
+  - ..|> : el componente realiza la interfaz
+  - ..> : el componente depende de otro
+  - <<deploy>> : jar desplegado en la JVM
+  - <<TCP>> : Communication Path entre JVMs
+end note
+
+node "Host del juego 2" as HostJuego2 <<device>> {
+  node "JVM juego 2 (puerto 9004)" as EnvJuego2 <<execution environment>> {
+    component "FachadaJuego" as CompFachadaJuego2
+    component "ModeloJuego" as CompModeloJuego2
+    component "ManejadorSocket" as CompManejador2
+    component "ControladorJuego" as CompControlador2
+    component "VistaJuego" as CompVista2
+    component "PanelJugador" as CompPanelJugador2
+    component "PanelAcciones" as CompPanelAcciones2
+    component "DialogoGanador" as CompDialogo2
+    component "Carta" as CompCartaJuego2
+    component "Jugador" as CompJugadorJuego2
+    component "Patron" as CompPatronJuego2
+    component "TipoMensaje" as CompTipoMensaje2
+    component "Receptor" as CompReceptorJuego2
+    component "ServidorTCP" as CompServidorJuego2
+    component "Dispatcher" as CompDispatcherJuego2
+    component "ClienteTCP" as CompClienteJuego2
+    component "Serializador" as CompSerJuego2
+
+    interface "IFachada" as IFachadaJuego2
+    interface "IManejador" as IManejador2
+    interface "IModelo" as IModelo2
+    interface "IObservador" as IObservador2
+    interface "IReceptorExterno" as IRecExtJuego2
+    interface "IDispatcher" as IDispJuego2
+    interface "ISerializador" as ISerJuego2
+    interface "ObservadorReceptor" as ObsRecJuego2
+    interface "ObservadorDispatcher" as ObsDispJuego2
+
+    CompFachadaJuego2 ..|> IFachadaJuego2
+    CompFachadaJuego2 ..|> IRecExtJuego2
+    CompFachadaJuego2 ..> IDispJuego2
+    CompFachadaJuego2 ..> ISerJuego2
+    CompFachadaJuego2 ..> CompCartaJuego2
+    CompFachadaJuego2 ..> CompJugadorJuego2
+    CompFachadaJuego2 ..> CompPatronJuego2
+
+    CompModeloJuego2 ..|> IModelo2
+    CompModeloJuego2 ..> IFachadaJuego2
+    CompModeloJuego2 ..> IObservador2
+
+    CompManejador2 ..|> IManejador2
+    CompManejador2 ..|> IRecExtJuego2
+    CompManejador2 ..> CompModeloJuego2
+    CompManejador2 ..> ISerJuego2
+
+    CompControlador2 ..> CompModeloJuego2
+    CompControlador2 ..> CompJugadorJuego2
+    CompControlador2 ..> CompPatronJuego2
+
+    CompVista2 ..|> IObservador2
+    CompVista2 ..> CompControlador2
+    CompVista2 ..> IModelo2
+    CompVista2 ..> CompJugadorJuego2
+    CompVista2 ..> CompPatronJuego2
+    CompVista2 ..> CompTipoMensaje2
+    CompVista2 ..> CompPanelJugador2
+    CompVista2 ..> CompPanelAcciones2
+    CompVista2 ..> CompDialogo2
+
+    CompPanelJugador2 ..> CompControlador2
+    CompPanelJugador2 ..> IModelo2
+    CompPanelAcciones2 ..> CompControlador2
+    CompPanelAcciones2 ..> IModelo2
+    CompDialogo2 ..> CompJugadorJuego2
+    CompDialogo2 ..> CompTipoMensaje2
+
+    CompReceptorJuego2 ..|> ObsRecJuego2
+    CompReceptorJuego2 ..> CompServidorJuego2
+    CompReceptorJuego2 ..> IRecExtJuego2
+    CompServidorJuego2 ..> ObsRecJuego2
+
+    CompDispatcherJuego2 ..|> IDispJuego2
+    CompDispatcherJuego2 ..> CompClienteJuego2
+    CompDispatcherJuego2 ..> ObsDispJuego2
+    CompClienteJuego2 ..|> ObsDispJuego2
+
+    CompSerJuego2 ..|> ISerJuego2
+  }
+
+  artifact "ensamblador.jar" as ArtEnsJuego2
+  artifact "juego.jar" as ArtJuegoJar2
+  artifact "comun.jar" as ArtComunJuego2
+  artifact "red.jar" as ArtRedJuego2
+  artifact "red-api.jar" as ArtRedApiJuego2
+  artifact "serializador.jar" as ArtSerJuego2
+
+  ArtEnsJuego2 ..> EnvJuego2 : <<deploy>>
+  ArtJuegoJar2 ..> EnvJuego2 : <<deploy>>
+  ArtComunJuego2 ..> EnvJuego2 : <<deploy>>
+  ArtRedJuego2 ..> EnvJuego2 : <<deploy>>
+  ArtRedApiJuego2 ..> EnvJuego2 : <<deploy>>
+  ArtSerJuego2 ..> EnvJuego2 : <<deploy>>
+
+  note right of ArtEnsJuego2
+    Punto de entrada del modo juego.
+    Crea FachadaJuego, ModeloJuego, ManejadorSocket,
+    VistaJuego, ControladorJuego, Receptor,
+    Dispatcher y Serializador.
+  end note
+}
+
+note right of HostJuego2
+  Descripción:
+  Cliente Swing del Jugador 2. Envía validaciones
+  y muestra tablero, mensajes y ganador.
+
+  Instalación:
+  - Java 26 con entorno gráfico para Swing
+  - jars: ensamblador, juego, comun, red,
+    red-api, serializador
+  - puerto 9004 libre
+  - acceso TCP al broker en el puerto 9000
+end note
+
+' Nodo externo: solo referencia para las comunicaciones.
+node "Broker (puerto 9000)" as EnvBroker <<device>>
+
+EnvJuego2 --> EnvBroker : <<TCP>> puerto 9000\nJUEGO_VALIDAR_* + idSolicitud
+EnvBroker --> EnvJuego2 : <<TCP>> puerto 9004\nDOMINIO_* de partida
+
+@enduml

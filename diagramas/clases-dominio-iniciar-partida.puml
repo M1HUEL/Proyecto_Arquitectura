@@ -1,0 +1,210 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+hide empty members
+
+title Clases - Dominio - Iniciar partida
+
+package "dominio.fachada" {
+  interface IFachada {
+    +procesar(evento: Evento): void
+    +publicarEventoInicioPartida(): void
+  }
+
+  class Fachada {
+    -negocios: IFachadaNegocios
+    -griton: IGriton
+    -dispatcher: IDispatcher
+    -serializador: ISerializador
+    -hostBroker: String
+    -puertoBroker: int
+    +Fachada(negocios: IFachadaNegocios, dispatcher: IDispatcher, serializador: ISerializador, hostBroker: String, puertoBroker: int)
+    +Fachada(negocios: IFachadaNegocios, griton: IGriton, dispatcher: IDispatcher, serializador: ISerializador, hostBroker: String, puertoBroker: int)
+    +alRecibir(datos: byte[]): void
+    +publicarEventoInicioPartida(): void
+    +publicarEventoSeleccionTableros(): void
+    +procesar(evento: Evento): void
+    -publicarEventoPartidaLista(): void
+    -publicarEventoTableroAsignado(solicitud: SeleccionTableroDTO, idSolicitud: String): void
+    -publicarEventoTableroInvalido(solicitud: SeleccionTableroDTO, idSolicitud: String): void
+    -publicarEventoEstadoJugador(idJugador: String, listo: boolean, idSolicitud: String): void
+    -publicarEventoJugadorSalio(idJugador: String): void
+    -publicarEventoPartidaCancelada(idJugador: String): void
+  }
+}
+
+package "dominio.negocios" {
+  interface IFachadaNegocios {
+    +obtenerCartas(): List<Carta>
+    +obtenerJugadores(): List<Jugador>
+    +obtenerTableros(): List<Tablero>
+    +seleccionarTablero(idJugador: String, indiceTablero: int): boolean
+    +confirmarListo(idJugador: String): boolean
+    +salir(idJugador: String): boolean
+    +todosListos(): boolean
+    +marcarIniciada(): void
+    +obtenerTableroAsignado(idJugador: String): int
+    +estaListo(idJugador: String): boolean
+    +estaCancelada(): boolean
+    +estaIniciada(): boolean
+    +cantarSiguienteCarta(): Carta
+    +obtenerCartasRestantes(): int
+  }
+
+  class FachadaNegocios {
+    -partida: Partida
+    -tableros: List<Tablero>
+    -asignaciones: Map<String, Integer>
+    -listos: Map<String, Boolean>
+    -cancelada: boolean
+    -iniciada: boolean
+    +FachadaNegocios(nombresJugadores: List<String>)
+    +FachadaNegocios(nombresJugadores: List<String>, cantidadTableros: int)
+    +FachadaNegocios(mazo: Mazo, jugadores: List<Jugador>)
+    +obtenerCartas(): List<Carta>
+    +obtenerJugadores(): List<Jugador>
+    +obtenerTableros(): List<Tablero>
+    +seleccionarTablero(idJugador: String, indiceTablero: int): boolean
+    +confirmarListo(idJugador: String): boolean
+    +salir(idJugador: String): boolean
+    +todosListos(): boolean
+    +marcarIniciada(): void
+    +obtenerTableroAsignado(idJugador: String): int
+    +estaListo(idJugador: String): boolean
+    +estaCancelada(): boolean
+    +estaIniciada(): boolean
+    -jugadorPorId(idJugador: String): Jugador
+    +cantarSiguienteCarta(): Carta
+    +obtenerCartasRestantes(): int
+  }
+}
+
+package "dominio.negocios.modelo" {
+  class Partida {
+    -mazo: Mazo
+    -jugadores: Map<String, Jugador>
+    -cartaActual: Carta
+    +Partida(mazo: Mazo, jugadores: List<Jugador>)
+    +obtenerCartas(): List<Carta>
+    +obtenerJugadores(): List<Jugador>
+    +obtenerJugador(idJugador: String): Jugador
+    +cantarSiguienteCarta(): Carta
+    +obtenerCartasRestantes(): int
+  }
+
+  class Jugador {
+    -id: String
+    -nombre: String
+    -tablero: Tablero
+    -puntos: int
+    +Jugador(id: String, nombre: String, tablero: Tablero)
+    +obtenerId(): String
+    +obtenerNombre(): String
+    +obtenerTablero(): Tablero
+    +establecerTablero(tablero: Tablero): void
+    +obtenerPuntos(): int
+  }
+
+  class Tablero {
+    -casillas: Casilla[][]
+    +Tablero(cartas: Carta[][])
+    +obtenerFilas(): int
+    +obtenerColumnas(): int
+    +obtenerCarta(fila: int, columna: int): Carta
+    +obtenerCartas(): Carta[][]
+  }
+
+  class Casilla {
+    -fila: int
+    -columna: int
+    -carta: Carta
+    -marcada: boolean
+    +Casilla(fila: int, columna: int, carta: Carta)
+    +obtenerFila(): int
+    +obtenerColumna(): int
+    +obtenerCarta(): Carta
+    +estaMarcada(): boolean
+  }
+
+  class Carta {
+    -nombre: String
+    -imagen: String
+    +Carta(nombre: String, imagen: String)
+    +obtenerNombre(): String
+    +obtenerImagen(): String
+  }
+
+  class Baraja {
+    -cartas: List<Carta>
+    +Baraja()
+    +obtenerCartas(): List<Carta>
+    +crearMazo(): Mazo
+    +crearTablero(): Tablero
+  }
+
+  class Mazo {
+    -catalogo: List<Carta>
+    -cartas: Deque<Carta>
+    +Mazo(cartas: List<Carta>)
+    +obtenerCartas(): List<Carta>
+    +cantarCarta(): Carta
+    +estaVacio(): boolean
+    +obtenerCartasRestantes(): int
+  }
+}
+
+package "dominio.griton" {
+  interface IGriton {
+    +iniciar(): void
+    +detener(): void
+    +estaActivo(): boolean
+  }
+
+  class Griton {
+    -negocios: IFachadaNegocios
+    -dispatcher: IDispatcher
+    -serializador: ISerializador
+    -hostBroker: String
+    -puertoBroker: int
+    -planificador: ScheduledExecutorService
+    -activo: boolean
+    +Griton(negocios: IFachadaNegocios, dispatcher: IDispatcher, serializador: ISerializador, hostBroker: String, puertoBroker: int)
+    +iniciar(): void
+    +detener(): void
+    +estaActivo(): boolean
+    -cantarCarta(): void
+    -publicarEventoCartaCantada(carta: Carta, restantes: int): void
+    -publicarEventoMazoAgotado(): void
+  }
+}
+
+Fachada ..|> IFachada
+FachadaNegocios ..|> IFachadaNegocios
+Griton ..|> IGriton
+
+Fachada --> IFachadaNegocios
+Fachada --> IGriton
+
+FachadaNegocios *-- Partida
+FachadaNegocios o-- Tablero
+FachadaNegocios ..> Jugador
+FachadaNegocios ..> Carta
+FachadaNegocios ..> Baraja
+
+Partida *-- Mazo
+Partida o-- Jugador
+Partida --> Carta
+
+Jugador *-- Tablero
+Tablero *-- Casilla
+Casilla --> Carta
+Mazo o-- Carta
+Baraja o-- Carta
+Baraja ..> Mazo
+Baraja ..> Tablero
+
+Griton --> IFachadaNegocios
+Griton ..> Carta
+
+@enduml

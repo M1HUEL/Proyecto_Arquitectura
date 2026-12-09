@@ -1,0 +1,64 @@
+@startuml
+' Formato: PlantUML
+' Vista del jar ensamblador, derivada de componentes.puml.
+' Main no es componente: se documenta en una nota y desde ella se muestra el wiring.
+title Componentes - ensamblador.jar
+
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam noteBackgroundColor #FFF8DC
+
+component "ensamblador.jar" as JarEns <<JAR>> {
+  component "Configuracion" as Cfg
+}
+note right of JarEns
+  Rol en el estilo asignado: Composición: decide el modo y conecta los componentes.
+  Paquetes incluidos: ensamblador
+end note
+
+note as NotaMain
+  Punto de entrada: ensamblador.Main.
+  Modos: local, broker, dominio y juego.
+  Las flechas "crea" muestran el wiring real.
+end note
+
+' Referencias externas: solo para mostrar el wiring.
+component "Broker" as Broker <<referencia>>
+component "Suscriptor" as Suscriptor <<referencia>>
+component "Fachada" as FachadaDominio <<referencia>>
+component "FachadaNegocios" as Negocios <<referencia>>
+component "Griton" as Griton <<referencia>>
+interface "IGriton" as IGriton <<referencia>>
+component "FachadaJuego" as FachadaJuego <<referencia>>
+component "ManejadorSocket" as Manejador <<referencia>>
+component "ModeloJuego" as ModeloJuego <<referencia>>
+component "ControladorJuego" as Controlador <<referencia>>
+component "Jugador" as JugadorJuego <<referencia>>
+component "VistaJuego" as Vista <<referencia>>
+component "Receptor" as Receptor <<referencia>>
+component "Dispatcher" as Dispatcher <<referencia>>
+component "DispatcherFactory" as Factory <<referencia>>
+component "Serializador" as Serializador <<referencia>>
+component "Tema" as Tema <<referencia>>
+
+NotaMain ..> Cfg : parametriza
+NotaMain ..> Broker : crea
+NotaMain ..> Suscriptor : crea
+NotaMain ..> Tema : registra
+NotaMain ..> Negocios : crea
+NotaMain ..> FachadaDominio : crea
+NotaMain ..> IGriton : declara
+NotaMain ..> Griton : crea
+NotaMain ..> FachadaJuego : crea
+NotaMain ..> Manejador : crea
+NotaMain ..> ModeloJuego : crea
+NotaMain ..> Controlador : crea
+NotaMain ..> JugadorJuego : consulta
+NotaMain ..> Vista : crea
+NotaMain ..> Receptor : crea
+NotaMain ..> Factory : invoca
+NotaMain ..> Dispatcher : crea
+NotaMain ..> Serializador : crea
+
+@enduml

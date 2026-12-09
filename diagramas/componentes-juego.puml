@@ -1,0 +1,128 @@
+@startuml
+' Formato: PlantUML
+' Vista del jar juego, derivada de componentes.puml.
+' Los elementos externos se muestran como referencia.
+title Componentes - juego.jar
+
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam noteBackgroundColor #FFF8DC
+
+component "juego.jar" as JarJuego <<JAR>> {
+  interface "IFachada" as IFachadaJuego
+  component "FachadaJuego" as FachadaJuego
+  interface "IManejador" as IManejador
+  component "ManejadorSocket" as Manejador
+  interface "IModelo" as IModelo
+  component "ModeloJuego" as ModeloJuego
+  component "Jugador" as JugadorJuego
+  component "Carta" as CartaJuego
+  component "Patron" as PatronJuego
+  component "TipoMensaje" as TipoMensaje
+  interface "IObservador" as IObservador
+  component "ControladorJuego" as Controlador
+  component "VistaJuego" as Vista
+  component "PanelJugador" as PanelJugador
+  component "PanelAcciones" as PanelAcciones
+  component "DialogoGanador" as Dialogo
+}
+note right of JarJuego
+  Rol en el estilo asignado: Aplicación/presentación: cliente Swing.
+  Paquetes incluidos: juego.fachada, juego.manejador, juego.modelo, juego.observador, juego.controlador, juego.vista
+end note
+
+
+' Referencias externas.
+interface "IDispatcher" as IDispatcher <<referencia>>
+interface "IReceptorExterno" as IReceptor <<referencia>>
+interface "ISerializador" as ISerializador <<referencia>>
+component "Evento" as Evento <<referencia>>
+component "Tema" as Tema <<referencia>>
+component "CartaDTO" as CartaDTO <<referencia>>
+component "JugadorDTO" as JugadorDTO <<referencia>>
+component "PartidaDTO" as PartidaDTO <<referencia>>
+component "PartidaTerminadaDTO" as PartidaTerminadaDTO <<referencia>>
+component "PatronDuplicadoDTO" as PatronDuplicadoDTO <<referencia>>
+component "PatronValidadoDTO" as PatronValidadoDTO <<referencia>>
+component "CasillaValidadaDTO" as CasillaValidadaDTO <<referencia>>
+component "VictoriaValidadaDTO" as VictoriaValidadaDTO <<referencia>>
+
+FachadaJuego ..|> IFachadaJuego
+FachadaJuego ..|> IReceptor
+FachadaJuego ..> IDispatcher
+FachadaJuego ..> ISerializador
+FachadaJuego ..> Evento
+FachadaJuego ..> Tema
+FachadaJuego ..> CartaJuego
+FachadaJuego ..> JugadorJuego
+FachadaJuego ..> PatronJuego
+FachadaJuego ..> ValidarCasillaDTO
+FachadaJuego ..> ValidarPatronDTO
+FachadaJuego ..> ValidarVictoriaDTO
+FachadaJuego ..> CasillaValidadaDTO
+FachadaJuego ..> PatronValidadoDTO
+FachadaJuego ..> VictoriaValidadaDTO
+IFachadaJuego ..> CartaJuego
+IFachadaJuego ..> JugadorJuego
+IFachadaJuego ..> PatronJuego
+
+ModeloJuego ..|> IModelo
+ModeloJuego ..> IFachadaJuego
+ModeloJuego ..> IObservador
+ModeloJuego ..> JugadorJuego
+ModeloJuego ..> CartaJuego
+ModeloJuego ..> PatronJuego
+ModeloJuego ..> TipoMensaje
+
+Manejador ..|> IManejador
+Manejador ..|> IReceptor
+Manejador ..> ModeloJuego
+Manejador ..> ISerializador
+Manejador ..> Evento
+Manejador ..> Tema
+Manejador ..> CartaJuego
+Manejador ..> JugadorJuego
+Manejador ..> TipoMensaje
+Manejador ..> CartaDTO
+Manejador ..> JugadorDTO
+Manejador ..> PartidaDTO
+Manejador ..> PartidaTerminadaDTO
+Manejador ..> PatronDuplicadoDTO
+Manejador ..> PatronValidadoDTO
+Manejador ..> CasillaValidadaDTO
+Manejador ..> VictoriaValidadaDTO
+
+IModelo ..> CartaJuego
+IModelo ..> JugadorJuego
+IModelo ..> PatronJuego
+IModelo ..> TipoMensaje
+IObservador ..> IModelo
+JugadorJuego ..> CartaJuego
+JugadorJuego ..> PatronJuego
+
+Controlador ..> ModeloJuego
+Controlador ..> JugadorJuego
+Controlador ..> PatronJuego
+
+Vista ..|> IObservador
+Vista ..> IModelo
+Vista ..> Controlador
+Vista ..> JugadorJuego
+Vista ..> CartaJuego
+Vista ..> PatronJuego
+Vista ..> TipoMensaje
+Vista ..> PanelJugador
+Vista ..> PanelAcciones
+Vista ..> Dialogo
+PanelJugador ..> Controlador
+PanelJugador ..> JugadorJuego
+PanelJugador ..> CartaJuego
+PanelAcciones ..> Controlador
+PanelAcciones ..> IModelo
+PanelAcciones ..> JugadorJuego
+PanelAcciones ..> PatronJuego
+Dialogo ..> JugadorJuego
+Dialogo ..> TipoMensaje
+
+@enduml

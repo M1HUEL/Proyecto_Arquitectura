@@ -1,0 +1,91 @@
+flowchart LR
+  %% Formato: Mermaid
+  %% Diagrama de paquetes: solo paquetes y sus dependencias.
+
+  PEnsamblador["ensamblador"]
+  PBroker["broker"]
+  PComun["comun"]
+  PComunDto["comun.dto"]
+  PComunEvento["comun.evento"]
+  PComunTema["comun.tema"]
+  PSerializador["serializador"]
+  PRedApi["red.api"]
+  PRed["red"]
+  PRedRecepcion["red.recepcion"]
+  PRedEnvio["red.envio"]
+  PRedObservadores["red.observadores"]
+  PDominio["dominio"]
+  PDominioFachada["dominio.fachada"]
+  PDominioGriton["dominio.griton"]
+  PDominioNegocios["dominio.negocios"]
+  PDominioModelo["dominio.negocios.modelo"]
+  PJuego["juego"]
+  PJuegoControlador["juego.controlador"]
+  PJuegoFachada["juego.fachada"]
+  PJuegoManejador["juego.manejador"]
+  PJuegoModelo["juego.modelo"]
+  PJuegoObservador["juego.observador"]
+  PJuegoVista["juego.vista"]
+
+  PEnsamblador -.-> PBroker
+  PEnsamblador -.-> PComunTema
+  PEnsamblador -.-> PDominioFachada
+  PEnsamblador -.-> PDominioGriton
+  PEnsamblador -.-> PDominioNegocios
+  PEnsamblador -.-> PJuegoControlador
+  PEnsamblador -.-> PJuegoFachada
+  PEnsamblador -.-> PJuegoManejador
+  PEnsamblador -.-> PJuegoModelo
+  PEnsamblador -.-> PJuegoVista
+  PEnsamblador -.-> PRedRecepcion
+  PEnsamblador -.-> PRedEnvio
+  PEnsamblador -.-> PSerializador
+
+  PBroker -.-> PComunDto
+  PBroker -.-> PComunEvento
+  PBroker -.-> PComunTema
+  PBroker -.-> PRedApi
+  PBroker -.-> PSerializador
+
+  PDominioFachada -.-> PComunDto
+  PDominioFachada -.-> PComunEvento
+  PDominioFachada -.-> PComunTema
+  PDominioFachada -.-> PDominioNegocios
+  PDominioFachada -.-> PDominioModelo
+  PDominioFachada -.-> PRedApi
+  PDominioFachada -.-> PSerializador
+
+  PDominioGriton -.-> PComunDto
+  PDominioGriton -.-> PComunEvento
+  PDominioGriton -.-> PComunTema
+  PDominioGriton -.-> PDominioNegocios
+  PDominioGriton -.-> PDominioModelo
+  PDominioGriton -.-> PRedApi
+  PDominioGriton -.-> PSerializador
+
+  PDominioNegocios -.-> PDominioModelo
+
+  PRedRecepcion -.-> PRedApi
+  PRedRecepcion -.-> PRedObservadores
+  PRedEnvio -.-> PRedApi
+  PRedEnvio -.-> PRedObservadores
+
+  PJuegoFachada -.-> PComunDto
+  PJuegoFachada -.-> PComunEvento
+  PJuegoFachada -.-> PComunTema
+  PJuegoFachada -.-> PJuegoModelo
+  PJuegoFachada -.-> PRedApi
+  PJuegoFachada -.-> PSerializador
+
+  PJuegoManejador -.-> PComunDto
+  PJuegoManejador -.-> PComunEvento
+  PJuegoManejador -.-> PComunTema
+  PJuegoManejador -.-> PJuegoModelo
+  PJuegoManejador -.-> PRedApi
+  PJuegoManejador -.-> PSerializador
+
+  PJuegoControlador -.-> PJuegoModelo
+  PJuegoObservador -.-> PJuegoModelo
+  PJuegoVista -.-> PJuegoControlador
+  PJuegoVista -.-> PJuegoModelo
+  PJuegoVista -.-> PJuegoObservador

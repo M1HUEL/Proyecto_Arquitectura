@@ -8,8 +8,14 @@ import dominio.griton.IGriton;
 import dominio.negocios.FachadaNegocios;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 import juego.controlador.ControladorJuego;
 import juego.fachada.FachadaJuego;
+import juego.inicio.controlador.ControladorInicio;
+import juego.inicio.fachada.FachadaInicio;
+import juego.inicio.manejador.ManejadorInicio;
+import juego.inicio.modelo.ModeloInicio;
+import juego.inicio.vista.VistaInicio;
 import juego.manejador.ManejadorSocket;
 import juego.modelo.Jugador;
 import juego.modelo.ModeloJuego;
@@ -22,12 +28,22 @@ import serializador.Serializador;
 public final class Main {
 
   private static final List<Tema> TEMAS_DOMINIO = List.of(
+    Tema.JUEGO_SELECCIONAR_TABLERO,
+    Tema.JUEGO_CONFIRMAR_LISTO,
+    Tema.JUEGO_SALIR_PARTIDA,
     Tema.JUEGO_VALIDAR_CASILLA,
     Tema.JUEGO_VALIDAR_PATRON,
     Tema.JUEGO_VALIDAR_VICTORIA,
     Tema.DOMINIO_FIN_CARTAS);
 
   private static final List<Tema> TEMAS_PARTIDA = List.of(
+    Tema.DOMINIO_TABLEROS_DISPONIBLES,
+    Tema.DOMINIO_TABLERO_ASIGNADO,
+    Tema.DOMINIO_TABLERO_INVALIDO,
+    Tema.DOMINIO_ESTADO_JUGADOR,
+    Tema.DOMINIO_JUGADOR_SALIO,
+    Tema.DOMINIO_PARTIDA_CANCELADA,
+    Tema.DOMINIO_PARTIDA_LISTA,
     Tema.DOMINIO_INICIAR_PARTIDA,
     Tema.DOMINIO_CANTAR_CARTA,
     Tema.DOMINIO_CASILLA_VALIDADA,
@@ -134,16 +150,17 @@ public final class Main {
     Receptor receptor = new Receptor();
 
     FachadaNegocios negocios = new FachadaNegocios(configuracion.nombresJugadores());
-    dominio.fachada.Fachada fachada = new dominio.fachada.Fachada(negocios, dispatcher, serializador, configuracion.hostBroker(), configuracion.puertoBroker());
+    IGriton griton = new Griton(negocios, dispatcher, serializador, configuracion.hostBroker(), configuracion.puertoBroker());
+    dominio.fachada.Fachada fachada = new dominio.fachada.Fachada(
+      negocios, griton, dispatcher, serializador,
+      configuracion.hostBroker(), configuracion.puertoBroker());
 
     receptor.agregarReceptor(fachada);
     receptor.iniciarConexion(configuracion.puertoLocal());
 
-    IGriton griton = new Griton(negocios, dispatcher, serializador, configuracion.hostBroker(), configuracion.puertoBroker());
-    griton.iniciar();
-
-    fachada.publicarEventoInicioPartida();
-    System.out.println("Dominio escuchando en el puerto " + configuracion.puertoLocal());
+    fachada.publicarEventoSeleccionTableros();
+    System.out.println("Dominio escuchando en el puerto " + configuracion.puertoLocal()
+      + "; esperando que todos elijan tablero");
   }
 
   private static void iniciarJuego(Configuracion configuracion) {
@@ -152,9 +169,25 @@ public final class Main {
     dispatcher.iniciar();
     Receptor receptor = new Receptor();
 
-    FachadaJuego fachada = new FachadaJuego(dispatcher, serializador, configuracion.hostBroker(), configuracion.puertoBroker());
+    juego.inicio.modelo.Jugador jugadorSeleccion
+      = new juego.inicio.modelo.Jugador(configuracion.nombreJugador());
+    FachadaInicio fachadaInicio = new FachadaInicio(dispatcher, serializador,
+      configuracion.hostBroker(), configuracion.puertoBroker());
+    ModeloInicio modeloInicio = new ModeloInicio(fachadaInicio, jugadorSeleccion);
+    ControladorInicio controladorInicio = new ControladorInicio(modeloInicio);
+    ManejadorInicio manejadorInicio = new ManejadorInicio(modeloInicio, serializador);
+    VistaInicio vistaInicio = new VistaInicio(modeloInicio, controladorInicio, jugadorSeleccion);
+    modeloInicio.agregarObservador(vistaInicio);
+
+    FachadaJuego fachada = new FachadaJuego(dispatcher, serializador,
+      configuracion.hostBroker(), configuracion.puertoBroker());
     ModeloJuego modelo = new ModeloJuego(fachada);
-    Runnable alIniciar = () -> {
+    AtomicBoolean juegoIniciado = new AtomicBoolean(false);
+    Runnable alIniciarJuego = () -> {
+      if (!juegoIniciado.compareAndSet(false, true)) {
+        return;
+      }
+      vistaInicio.dispose();
       ControladorJuego controlador = new ControladorJuego(modelo);
       Jugador jugadorLocal = jugadorLocal(modelo, configuracion.nombreJugador());
       VistaJuego vista = new VistaJuego(modelo, controlador, jugadorLocal);
@@ -162,12 +195,20 @@ public final class Main {
       modelo.notificarObservadores();
     };
 
-    ManejadorSocket socket = new ManejadorSocket(modelo, serializador, alIniciar);
+    ManejadorSocket socket = new ManejadorSocket(modelo, serializador, alIniciarJuego);
 
-    receptor.agregarReceptor(socket);
+    receptor.agregarReceptor(datos -> {
+      if (juegoIniciado.get()) {
+        socket.alRecibir(datos);
+        return;
+      }
+      manejadorInicio.alRecibir(datos);
+      socket.alRecibir(datos);
+    });
     receptor.iniciarConexion(configuracion.puertoLocal());
 
-    System.out.println("Juego escuchando en el puerto " + configuracion.puertoLocal() + "; esperando iniciar partida del dominio");
+    System.out.println("Juego escuchando en el puerto " + configuracion.puertoLocal()
+      + "; esperando tableros del dominio");
   }
 
   private static Jugador jugadorLocal(ModeloJuego modelo, String nombre) {

@@ -1,0 +1,308 @@
+@startuml
+' Formato: PlantUML
+' Diagrama de componentes. Convención StarUML: un componente por clase y nombres simples.
+' Las relaciones salen de imports, implements y creación de objetos del código.
+' Main no es componente: es el punto de entrada y se documenta en ensamblador.jar.
+' Los jars son paquetes de agrupación; los artefactos son propios del diagrama de despliegue.
+title Diagrama de componentes - Lotería pub/sub sobre TCP
+
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 45
+skinparam noteBackgroundColor #FFF8DC
+
+note as NotaConvencion
+  ..|> : el componente realiza una interfaz
+  ..>  : el componente depende de otro componente o interfaz
+  Un componente por clase. Main no aparece como componente.
+end note
+
+component "ensamblador.jar" as JarEns <<JAR>> {
+  component "Configuracion" as Cfg
+}
+note right of JarEns
+  Rol en el estilo asignado: Composición: decide el modo y conecta los componentes.
+  Paquetes incluidos: ensamblador
+end note
+
+
+component "broker.jar" as JarBroker <<JAR>> {
+  component "Broker" as Broker
+  component "GestorSuscriptores" as Gestor
+  component "Suscriptor" as Suscriptor
+}
+note right of JarBroker
+  Rol en el estilo asignado: Infraestructura: middleware pub/sub sobre TCP.
+  Paquetes incluidos: broker
+end note
+
+component "dominio.jar" as JarDominio <<JAR>> {
+  interface "IFachada" as IFachadaDominio
+  component "Fachada" as FachadaDominio
+  interface "IFachadaNegocios" as IFachadaNegocios
+  component "FachadaNegocios" as Negocios
+  interface "IGriton" as IGriton
+  component "Griton" as Griton
+  component "Partida" as Partida
+  component "Jugador" as JugadorDominio
+  component "Tablero" as Tablero
+  component "Patron" as PatronDominio
+  component "Casilla" as Casilla
+  component "Carta" as CartaDominio
+  component "Baraja" as Baraja
+  component "Mazo" as Mazo
+}
+note right of JarDominio
+  Rol en el estilo asignado: Dominio: núcleo de reglas y publicación de resultados.
+  Paquetes incluidos: dominio.fachada, dominio.griton, dominio.negocios, dominio.negocios.modelo
+end note
+
+component "juego.jar" as JarJuego <<JAR>> {
+  interface "IFachada" as IFachadaJuego
+  component "FachadaJuego" as FachadaJuego
+  interface "IManejador" as IManejador
+  component "ManejadorSocket" as Manejador
+  interface "IModelo" as IModelo
+  component "ModeloJuego" as ModeloJuego
+  component "Jugador" as JugadorJuego
+  component "Carta" as CartaJuego
+  component "Patron" as PatronJuego
+  component "TipoMensaje" as TipoMensaje
+  interface "IObservador" as IObservador
+  component "ControladorJuego" as Controlador
+  component "VistaJuego" as Vista
+  component "PanelJugador" as PanelJugador
+  component "PanelAcciones" as PanelAcciones
+  component "DialogoGanador" as Dialogo
+}
+note right of JarJuego
+  Rol en el estilo asignado: Aplicación/presentación: cliente Swing.
+  Paquetes incluidos: juego.fachada, juego.manejador, juego.modelo, juego.observador, juego.controlador, juego.vista
+end note
+
+component "red-api.jar" as JarRedApi <<JAR>> {
+  interface "IDispatcher" as IDispatcher
+  interface "IReceptorExterno" as IReceptor
+}
+note right of JarRedApi
+  Rol en el estilo asignado: Contratos: puertos de entrada y salida de la red.
+  Paquetes incluidos: red.api
+end note
+
+component "red.jar" as JarRed <<JAR>> {
+  component "Receptor" as Receptor
+  component "ServidorTCP" as Servidor
+  component "Dispatcher" as Dispatcher
+  component "ClienteTCP" as Cliente
+  component "DispatcherFactory" as Factory
+  interface "ObservadorReceptor" as ObservadorReceptor
+  interface "ObservadorDispatcher" as ObservadorDispatcher
+}
+note right of JarRed
+  Rol en el estilo asignado: Infraestructura: adaptadores TCP.
+  Paquetes incluidos: red.recepcion, red.envio, red.observadores
+end note
+
+component "serializador.jar" as JarSerializador <<JAR>> {
+  interface "ISerializador" as ISerializador
+  component "Serializador" as Serializador
+}
+note right of JarSerializador
+  Rol en el estilo asignado: Infraestructura: conversión objeto/bytes.
+  Paquetes incluidos: serializador
+end note
+
+component "comun.jar" as JarComun <<JAR>> {
+  component "Evento" as Evento
+  component "Tema" as Tema
+  component "CartaDTO" as CartaDTO
+  component "JugadorDTO" as JugadorDTO
+  component "PartidaDTO" as PartidaDTO
+  component "PartidaTerminadaDTO" as PartidaTerminadaDTO
+  component "PatronDuplicadoDTO" as PatronDuplicadoDTO
+  component "PatronValidadoDTO" as PatronValidadoDTO
+  component "ValidarCasillaDTO" as ValidarCasillaDTO
+  component "ValidarPatronDTO" as ValidarPatronDTO
+  component "ValidarVictoriaDTO" as ValidarVictoriaDTO
+  component "VictoriaValidadaDTO" as VictoriaValidadaDTO
+  component "CasillaValidadaDTO" as CasillaValidadaDTO
+}
+note right of JarComun
+  Rol en el estilo asignado: Contratos: Evento, Tema y DTOs compartidos.
+  Paquetes incluidos: comun.evento, comun.tema, comun.dto
+end note
+
+' broker.jar
+Broker ..|> IReceptor
+Broker ..> Gestor
+Broker ..> Suscriptor
+Broker ..> IDispatcher
+Broker ..> ISerializador
+Broker ..> Serializador
+Broker ..> Evento
+Broker ..> Tema
+Gestor ..> Suscriptor
+Gestor ..> Tema
+Suscriptor ..> Tema
+
+' dominio.jar
+FachadaDominio ..|> IFachadaDominio
+FachadaDominio ..|> IReceptor
+FachadaDominio ..> IFachadaNegocios
+FachadaDominio ..> IDispatcher
+FachadaDominio ..> ISerializador
+FachadaDominio ..> Evento
+FachadaDominio ..> Tema
+FachadaDominio ..> JugadorDominio
+FachadaDominio ..> PatronDominio
+FachadaDominio ..> Tablero
+FachadaDominio ..> CartaDTO
+FachadaDominio ..> JugadorDTO
+FachadaDominio ..> PartidaDTO
+FachadaDominio ..> PartidaTerminadaDTO
+FachadaDominio ..> PatronDuplicadoDTO
+FachadaDominio ..> PatronValidadoDTO
+FachadaDominio ..> ValidarCasillaDTO
+FachadaDominio ..> ValidarPatronDTO
+FachadaDominio ..> ValidarVictoriaDTO
+FachadaDominio ..> VictoriaValidadaDTO
+FachadaDominio ..> CasillaValidadaDTO
+IFachadaDominio ..> Evento
+
+Griton ..|> IGriton
+Griton ..> IFachadaNegocios
+Griton ..> IDispatcher
+Griton ..> ISerializador
+Griton ..> CartaDominio
+Griton ..> CartaDTO
+Griton ..> Evento
+Griton ..> Tema
+
+Negocios ..|> IFachadaNegocios
+Negocios ..> Partida
+Negocios ..> Baraja
+Negocios ..> CartaDominio
+Negocios ..> JugadorDominio
+Negocios ..> Mazo
+IFachadaNegocios ..> CartaDominio
+IFachadaNegocios ..> JugadorDominio
+
+Partida ..> Mazo
+Partida ..> JugadorDominio
+Partida ..> PatronDominio
+Partida ..> CartaDominio
+JugadorDominio ..> Tablero
+JugadorDominio ..> PatronDominio
+Tablero ..> Casilla
+Tablero ..> CartaDominio
+Tablero ..> PatronDominio
+Casilla ..> CartaDominio
+Baraja ..> CartaDominio
+Baraja ..> Mazo
+Mazo ..> CartaDominio
+
+' juego.jar
+FachadaJuego ..|> IFachadaJuego
+FachadaJuego ..|> IReceptor
+FachadaJuego ..> IDispatcher
+FachadaJuego ..> ISerializador
+FachadaJuego ..> Evento
+FachadaJuego ..> Tema
+FachadaJuego ..> CartaJuego
+FachadaJuego ..> JugadorJuego
+FachadaJuego ..> PatronJuego
+FachadaJuego ..> ValidarCasillaDTO
+FachadaJuego ..> ValidarPatronDTO
+FachadaJuego ..> ValidarVictoriaDTO
+FachadaJuego ..> CasillaValidadaDTO
+FachadaJuego ..> PatronValidadoDTO
+FachadaJuego ..> VictoriaValidadaDTO
+IFachadaJuego ..> CartaJuego
+IFachadaJuego ..> JugadorJuego
+IFachadaJuego ..> PatronJuego
+
+ModeloJuego ..|> IModelo
+ModeloJuego ..> IFachadaJuego
+ModeloJuego ..> IObservador
+ModeloJuego ..> JugadorJuego
+ModeloJuego ..> CartaJuego
+ModeloJuego ..> PatronJuego
+ModeloJuego ..> TipoMensaje
+
+Manejador ..|> IManejador
+Manejador ..|> IReceptor
+Manejador ..> ModeloJuego
+Manejador ..> ISerializador
+Manejador ..> Evento
+Manejador ..> Tema
+Manejador ..> CartaJuego
+Manejador ..> JugadorJuego
+Manejador ..> TipoMensaje
+Manejador ..> CartaDTO
+Manejador ..> JugadorDTO
+Manejador ..> PartidaDTO
+Manejador ..> PartidaTerminadaDTO
+Manejador ..> PatronDuplicadoDTO
+Manejador ..> PatronValidadoDTO
+Manejador ..> CasillaValidadaDTO
+Manejador ..> VictoriaValidadaDTO
+
+IModelo ..> CartaJuego
+IModelo ..> JugadorJuego
+IModelo ..> PatronJuego
+IModelo ..> TipoMensaje
+IObservador ..> IModelo
+JugadorJuego ..> CartaJuego
+JugadorJuego ..> PatronJuego
+
+Controlador ..> ModeloJuego
+Controlador ..> JugadorJuego
+Controlador ..> PatronJuego
+
+Vista ..|> IObservador
+Vista ..> IModelo
+Vista ..> Controlador
+Vista ..> JugadorJuego
+Vista ..> CartaJuego
+Vista ..> PatronJuego
+Vista ..> TipoMensaje
+Vista ..> PanelJugador
+Vista ..> PanelAcciones
+Vista ..> Dialogo
+PanelJugador ..> Controlador
+PanelJugador ..> JugadorJuego
+PanelJugador ..> CartaJuego
+PanelAcciones ..> Controlador
+PanelAcciones ..> IModelo
+PanelAcciones ..> JugadorJuego
+PanelAcciones ..> PatronJuego
+Dialogo ..> JugadorJuego
+Dialogo ..> TipoMensaje
+
+' red.jar
+Receptor ..|> ObservadorReceptor
+Receptor ..> Servidor
+Receptor ..> IReceptor
+Servidor ..> ObservadorReceptor
+Dispatcher ..|> IDispatcher
+Dispatcher ..> Cliente
+Dispatcher ..> ObservadorDispatcher
+Cliente ..|> ObservadorDispatcher
+Factory ..> Dispatcher
+Factory ..> Cliente
+
+' serializador.jar
+Serializador ..|> ISerializador
+
+' comun.jar
+Evento ..> Tema
+PartidaDTO ..> CartaDTO
+PartidaDTO ..> JugadorDTO
+CasillaValidadaDTO ..> ValidarCasillaDTO
+PatronValidadoDTO ..> ValidarPatronDTO
+PatronDuplicadoDTO ..> ValidarPatronDTO
+VictoriaValidadaDTO ..> ValidarVictoriaDTO
+
+@enduml

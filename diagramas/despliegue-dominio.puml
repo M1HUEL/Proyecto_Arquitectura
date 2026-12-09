@@ -1,0 +1,154 @@
+@startuml
+' Formato: PlantUML
+' Aterrizado a notación UML/StarUML:
+'   node <<device>>, node <<execution environment>>, artifact, component,
+'   relaciones <<deploy>> y communication paths <<TCP>>.
+'   Main NO es componente: es el punto de entrada y se documenta
+'   como nota sobre ensamblador.jar.
+'   Un componente por clase. El puerto va entre paréntesis, sin dos puntos.
+title Diagrama de despliegue - Nodo dominio
+
+left to right direction
+
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam noteBackgroundColor #FFF8DC
+
+note as NotaStarUML
+  Convención usada:
+  - Device: host físico o lógico
+  - Execution Environment: JVM/proceso con puerto
+  - Artifact: jar instalado
+  - Component: una clase por elemento
+  - ..|> : el componente realiza la interfaz
+  - ..> : el componente depende de otro
+  - <<deploy>> : jar desplegado en la JVM
+  - <<TCP>> : Communication Path entre JVMs
+end note
+
+node "Host del dominio" as HostDominio <<device>> {
+  node "JVM dominio (puerto 9001)" as EnvDominio <<execution environment>> {
+    component "Fachada" as CompFachadaDominio
+    component "FachadaNegocios" as CompFachadaNegocios
+    component "Griton" as CompGriton
+    component "Partida" as CompPartida
+    component "Jugador" as CompJugadorDominio
+    component "Tablero" as CompTablero
+    component "Patron" as CompPatronDominio
+    component "Casilla" as CompCasilla
+    component "Carta" as CompCartaDominio
+    component "Baraja" as CompBaraja
+    component "Mazo" as CompMazo
+    component "Receptor" as CompReceptorDominio
+    component "ServidorTCP" as CompServidorDominio
+    component "Dispatcher" as CompDispatcherDominio
+    component "ClienteTCP" as CompClienteDominio
+    component "Serializador" as CompSerDominio
+
+    interface "IFachada" as IFachadaDominio
+    interface "IFachadaNegocios" as IFachadaNegocios
+    interface "IGriton" as IGriton
+    interface "IReceptorExterno" as IRecExtDominio
+    interface "IDispatcher" as IDispDominio
+    interface "ISerializador" as ISerDominio
+    interface "ObservadorReceptor" as ObsRecDominio
+    interface "ObservadorDispatcher" as ObsDispDominio
+
+    CompFachadaDominio ..|> IFachadaDominio
+    CompFachadaDominio ..|> IRecExtDominio
+    CompFachadaDominio ..> IFachadaNegocios
+    CompFachadaDominio ..> IDispDominio
+    CompFachadaDominio ..> ISerDominio
+    CompFachadaDominio ..> CompJugadorDominio
+    CompFachadaDominio ..> CompPatronDominio
+    CompFachadaDominio ..> CompTablero
+
+    CompGriton ..|> IGriton
+    CompGriton ..> IFachadaNegocios
+    CompGriton ..> IDispDominio
+    CompGriton ..> ISerDominio
+    CompGriton ..> CompCartaDominio
+
+    CompFachadaNegocios ..|> IFachadaNegocios
+    CompFachadaNegocios ..> CompPartida
+    CompFachadaNegocios ..> CompBaraja
+    CompFachadaNegocios ..> CompCartaDominio
+    CompFachadaNegocios ..> CompJugadorDominio
+    CompFachadaNegocios ..> CompMazo
+
+    CompPartida ..> CompMazo
+    CompPartida ..> CompJugadorDominio
+    CompPartida ..> CompTablero
+    CompPartida ..> CompPatronDominio
+    CompPartida ..> CompCasilla
+    CompJugadorDominio ..> CompTablero
+    CompJugadorDominio ..> CompPatronDominio
+    CompTablero ..> CompCasilla
+    CompTablero ..> CompPatronDominio
+    CompCasilla ..> CompCartaDominio
+    CompBaraja ..> CompCartaDominio
+    CompMazo ..> CompCartaDominio
+
+    CompReceptorDominio ..|> ObsRecDominio
+    CompReceptorDominio ..> CompServidorDominio
+    CompReceptorDominio ..> IRecExtDominio
+    CompServidorDominio ..> ObsRecDominio
+
+    CompDispatcherDominio ..|> IDispDominio
+    CompDispatcherDominio ..> CompClienteDominio
+    CompDispatcherDominio ..> ObsDispDominio
+    CompClienteDominio ..|> ObsDispDominio
+
+    CompSerDominio ..|> ISerDominio
+  }
+
+  artifact "ensamblador.jar" as ArtEnsDominio
+  artifact "dominio.jar" as ArtDominioJar
+  artifact "comun.jar" as ArtComunDominio
+  artifact "red.jar" as ArtRedDominio
+  artifact "red-api.jar" as ArtRedApiDominio
+  artifact "serializador.jar" as ArtSerDominio
+
+  ArtEnsDominio ..> EnvDominio : <<deploy>>
+  ArtDominioJar ..> EnvDominio : <<deploy>>
+  ArtComunDominio ..> EnvDominio : <<deploy>>
+  ArtRedDominio ..> EnvDominio : <<deploy>>
+  ArtRedApiDominio ..> EnvDominio : <<deploy>>
+  ArtSerDominio ..> EnvDominio : <<deploy>>
+
+  note right of ArtEnsDominio
+    Punto de entrada del modo dominio.
+    Crea FachadaNegocios, Fachada, Griton,
+    Receptor, Dispatcher y Serializador.
+  end note
+}
+
+note right of HostDominio
+  Descripción:
+  Núcleo de reglas. Procesa validaciones, publica
+  resultados y consume DOMINIO_FIN_CARTAS.
+
+  Instalación:
+  - Java 26 (compilado con --release 26)
+  - jars: ensamblador, dominio, comun, red,
+    red-api, serializador
+  - puerto 9001 libre
+  - acceso TCP al broker en el puerto 9000
+  - lista de nombres de jugadores
+end note
+
+' Nodo externo: solo referencia para las comunicaciones.
+node "Broker (puerto 9000)" as EnvBroker <<device>>
+
+
+EnvBroker --> EnvDominio : <<TCP>> puerto 9001\nJUEGO_VALIDAR_* reenviados
+
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_INICIAR_PARTIDA / DOMINIO_CANTAR_CARTA
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_*_VALIDADA / INVALIDADA / PATRON_DUPLICADO
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_PARTIDA_TERMINADA - victoria o cartas
+EnvDominio --> EnvBroker : <<TCP>>\nDOMINIO_FIN_CARTAS
+
+EnvBroker --> EnvDominio : <<TCP>> puerto 9001\nDOMINIO_FIN_CARTAS reenviado
+
+
+@enduml

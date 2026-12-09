@@ -1,0 +1,37 @@
+@startuml
+' Formato: PlantUML
+' Vista del jar serializador, derivada de componentes.puml.
+' Los elementos externos se muestran como referencia.
+title Componentes - serializador.jar
+
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam noteBackgroundColor #FFF8DC
+
+component "serializador.jar" as JarSerializador <<JAR>> {
+  interface "ISerializador" as ISerializador
+  component "Serializador" as Serializador
+}
+note right of JarSerializador
+  Rol en el estilo asignado: Infraestructura: conversión objeto/bytes.
+  Paquetes incluidos: serializador
+end note
+
+
+' Referencias externas.
+component "Broker" as Broker <<referencia>>
+component "Fachada" as FachadaDominio <<referencia>>
+component "Griton" as Griton <<referencia>>
+component "FachadaJuego" as FachadaJuego <<referencia>>
+component "ManejadorSocket" as Manejador <<referencia>>
+
+Serializador ..|> ISerializador
+Broker ..> ISerializador
+Broker ..> Serializador
+FachadaDominio ..> ISerializador
+Griton ..> ISerializador
+FachadaJuego ..> ISerializador
+Manejador ..> ISerializador
+
+@enduml

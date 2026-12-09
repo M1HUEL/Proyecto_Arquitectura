@@ -1,0 +1,42 @@
+@startuml
+' Formato: PlantUML
+' Vista del jar red, derivada de componentes.puml.
+' Los elementos externos se muestran como referencia.
+title Componentes - red.jar
+
+left to right direction
+
+skinparam componentStyle rectangle
+skinparam noteBackgroundColor #FFF8DC
+
+component "red.jar" as JarRed <<JAR>> {
+  component "Receptor" as Receptor
+  component "ServidorTCP" as Servidor
+  component "Dispatcher" as Dispatcher
+  component "ClienteTCP" as Cliente
+  component "DispatcherFactory" as Factory
+  interface "ObservadorReceptor" as ObservadorReceptor
+  interface "ObservadorDispatcher" as ObservadorDispatcher
+}
+note right of JarRed
+  Rol en el estilo asignado: Infraestructura: adaptadores TCP.
+  Paquetes incluidos: red.recepcion, red.envio, red.observadores
+end note
+
+
+' Referencias externas.
+interface "IReceptorExterno" as IReceptor <<referencia>>
+interface "IDispatcher" as IDispatcher <<referencia>>
+
+Receptor ..|> ObservadorReceptor
+Receptor ..> Servidor
+Receptor ..> IReceptor
+Servidor ..> ObservadorReceptor
+Dispatcher ..|> IDispatcher
+Dispatcher ..> Cliente
+Dispatcher ..> ObservadorDispatcher
+Cliente ..|> ObservadorDispatcher
+Factory ..> Dispatcher
+Factory ..> Cliente
+
+@enduml
