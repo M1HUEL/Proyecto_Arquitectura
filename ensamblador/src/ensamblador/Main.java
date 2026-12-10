@@ -9,17 +9,17 @@ import dominio.negocios.FachadaNegocios;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
-import juego.partida.controlador.ControladorJuego;
-import juego.partida.fachada.FachadaJuego;
-import juego.inicio.controlador.ControladorInicio;
-import juego.inicio.fachada.FachadaInicio;
-import juego.inicio.manejador.ManejadorInicio;
-import juego.inicio.modelo.ModeloInicio;
-import juego.inicio.vista.VistaInicio;
-import juego.partida.manejador.ManejadorSocket;
-import juego.partida.modelo.Jugador;
-import juego.partida.modelo.ModeloJuego;
-import juego.partida.vista.VistaJuego;
+import juego.jugarloteria.controlador.ControladorJuego;
+import juego.jugarloteria.fachada.FachadaJuego;
+import juego.iniciarpartida.controlador.ControladorInicio;
+import juego.iniciarpartida.fachada.FachadaInicio;
+import juego.iniciarpartida.manejador.ManejadorInicio;
+import juego.iniciarpartida.modelo.ModeloInicio;
+import juego.iniciarpartida.vista.VistaInicio;
+import juego.jugarloteria.manejador.ManejadorSocket;
+import juego.jugarloteria.modelo.Jugador;
+import juego.jugarloteria.modelo.ModeloJuego;
+import juego.jugarloteria.vista.VistaJuego;
 import red.envio.Dispatcher;
 import red.envio.DispatcherFactory;
 import red.recepcion.Receptor;
@@ -169,8 +169,8 @@ public final class Main {
     dispatcher.iniciar();
     Receptor receptor = new Receptor();
 
-    juego.inicio.modelo.Jugador jugadorSeleccion
-      = new juego.inicio.modelo.Jugador(configuracion.nombreJugador());
+    juego.iniciarpartida.modelo.Jugador jugadorSeleccion
+      = new juego.iniciarpartida.modelo.Jugador(configuracion.nombreJugador());
     FachadaInicio fachadaInicio = new FachadaInicio(dispatcher, serializador,
       configuracion.hostBroker(), configuracion.puertoBroker());
     ModeloInicio modeloInicio = new ModeloInicio(fachadaInicio, jugadorSeleccion);

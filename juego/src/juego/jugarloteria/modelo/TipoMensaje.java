@@ -1,0 +1,14 @@
+package juego.jugarloteria.modelo;
+
+public enum TipoMensaje {
+  NINGUNO,
+  SIN_CARTA_LLENA,
+  TABLERO_INCOMPLETO,
+  CASILLA_INVALIDA,
+  PATRON_VALIDO,
+  PATRON_INVALIDO,
+  PATRON_DUPLICADO,
+  VICTORIA,
+  VICTORIA_INVALIDA,
+  FIN_CARTAS
+}
