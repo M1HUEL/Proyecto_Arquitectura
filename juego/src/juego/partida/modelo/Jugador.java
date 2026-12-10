@@ -1,4 +1,4 @@
-package juego.modelo;
+package juego.partida.modelo;
 
 import java.util.ArrayList;
 import java.util.List;

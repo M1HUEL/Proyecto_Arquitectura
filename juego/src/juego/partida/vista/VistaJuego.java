@@ -1,4 +1,4 @@
-package juego.vista;
+package juego.partida.vista;
 
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
@@ -9,13 +9,13 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
-import juego.controlador.ControladorJuego;
-import juego.modelo.Carta;
-import juego.modelo.IModelo;
-import juego.modelo.Jugador;
-import juego.modelo.Patron;
-import juego.modelo.TipoMensaje;
-import juego.observador.IObservador;
+import juego.partida.controlador.ControladorJuego;
+import juego.partida.modelo.Carta;
+import juego.partida.modelo.IModelo;
+import juego.partida.modelo.Jugador;
+import juego.partida.modelo.Patron;
+import juego.partida.modelo.TipoMensaje;
+import juego.partida.observador.IObservador;
 
 public class VistaJuego extends JFrame implements IObservador {
 

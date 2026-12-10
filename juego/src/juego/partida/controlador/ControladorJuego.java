@@ -1,8 +1,8 @@
-package juego.controlador;
+package juego.partida.controlador;
 
-import juego.modelo.Jugador;
-import juego.modelo.ModeloJuego;
-import juego.modelo.Patron;
+import juego.partida.modelo.Jugador;
+import juego.partida.modelo.ModeloJuego;
+import juego.partida.modelo.Patron;
 
 public class ControladorJuego {
 

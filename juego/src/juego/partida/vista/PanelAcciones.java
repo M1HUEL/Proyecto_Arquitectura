@@ -1,4 +1,4 @@
-package juego.vista;
+package juego.partida.vista;
 
 import java.awt.Color;
 import java.awt.Component;
@@ -15,10 +15,10 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.Border;
-import juego.controlador.ControladorJuego;
-import juego.modelo.IModelo;
-import juego.modelo.Jugador;
-import juego.modelo.Patron;
+import juego.partida.controlador.ControladorJuego;
+import juego.partida.modelo.IModelo;
+import juego.partida.modelo.Jugador;
+import juego.partida.modelo.Patron;
 
 public class PanelAcciones extends JPanel {
 

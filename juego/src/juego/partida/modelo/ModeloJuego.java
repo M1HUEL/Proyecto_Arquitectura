@@ -1,9 +1,9 @@
-package juego.modelo;
+package juego.partida.modelo;
 
 import java.util.ArrayList;
 import java.util.List;
-import juego.fachada.IFachada;
-import juego.observador.IObservador;
+import juego.partida.fachada.IFachada;
+import juego.partida.observador.IObservador;
 
 public class ModeloJuego implements IModelo {
 

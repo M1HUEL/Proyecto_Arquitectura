@@ -1,4 +1,4 @@
-package juego.vista;
+package juego.partida.vista;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -7,9 +7,9 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import juego.controlador.ControladorJuego;
-import juego.modelo.Carta;
-import juego.modelo.Jugador;
+import juego.partida.controlador.ControladorJuego;
+import juego.partida.modelo.Carta;
+import juego.partida.modelo.Jugador;
 
 public class PanelJugador extends JPanel {
 

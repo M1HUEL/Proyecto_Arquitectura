@@ -1,4 +1,4 @@
-package juego.manejador;
+package juego.partida.manejador;
 
 import comun.dto.CartaDTO;
 import comun.dto.CasillaValidadaDTO;
@@ -13,11 +13,12 @@ import comun.tema.Tema;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.SwingUtilities;
-import juego.modelo.Carta;
-import juego.modelo.Jugador;
-import juego.modelo.ModeloJuego;
-import juego.modelo.Patron;
-import juego.modelo.TipoMensaje;
+import juego.manejador.IManejador;
+import juego.partida.modelo.Carta;
+import juego.partida.modelo.Jugador;
+import juego.partida.modelo.ModeloJuego;
+import juego.partida.modelo.Patron;
+import juego.partida.modelo.TipoMensaje;
 import red.api.IReceptorExterno;
 import serializador.ISerializador;
 

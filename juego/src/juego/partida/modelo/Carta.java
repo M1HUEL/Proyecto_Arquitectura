@@ -1,4 +1,4 @@
-package juego.modelo;
+package juego.partida.modelo;
 
 public class Carta {
 

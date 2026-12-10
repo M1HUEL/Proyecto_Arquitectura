@@ -1,7 +1,7 @@
-package juego.fachada;
+package juego.partida.fachada;
 
-import juego.modelo.Jugador;
-import juego.modelo.Patron;
+import juego.partida.modelo.Jugador;
+import juego.partida.modelo.Patron;
 
 public interface IFachada {
 

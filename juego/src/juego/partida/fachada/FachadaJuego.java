@@ -1,4 +1,4 @@
-package juego.fachada;
+package juego.partida.fachada;
 
 import comun.dto.ValidarCasillaDTO;
 import comun.dto.ValidarPatronDTO;
@@ -6,8 +6,8 @@ import comun.dto.ValidarVictoriaDTO;
 import comun.evento.Evento;
 import comun.tema.Tema;
 import java.util.UUID;
-import juego.modelo.Jugador;
-import juego.modelo.Patron;
+import juego.partida.modelo.Jugador;
+import juego.partida.modelo.Patron;
 import red.api.IDispatcher;
 import serializador.ISerializador;
 

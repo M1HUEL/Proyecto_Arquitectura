@@ -1,4 +1,4 @@
-package juego.vista;
+package juego.partida.vista;
 
 import java.awt.Component;
 import java.awt.Font;
@@ -11,8 +11,8 @@ import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import static javax.swing.WindowConstants.DISPOSE_ON_CLOSE;
-import juego.modelo.Jugador;
-import juego.modelo.TipoMensaje;
+import juego.partida.modelo.Jugador;
+import juego.partida.modelo.TipoMensaje;
 
 public class DialogoGanador extends JDialog {
 

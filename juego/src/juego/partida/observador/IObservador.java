@@ -1,6 +1,6 @@
-package juego.observador;
+package juego.partida.observador;
 
-import juego.modelo.IModelo;
+import juego.partida.modelo.IModelo;
 
 public interface IObservador {
 
