@@ -14,8 +14,8 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import juego.iniciarpartida.controlador.ControladorInicio;
-import juego.iniciarpartida.modelo.IModeloInicio;
 import juego.iniciarpartida.modelo.Carta;
+import juego.iniciarpartida.modelo.IModeloInicio;
 import juego.iniciarpartida.modelo.Jugador;
 
 public class PanelTableros extends JPanel {
@@ -52,9 +52,9 @@ public class PanelTableros extends JPanel {
       this.tarjetas.clear();
       for (int indice = 0; indice < tableros.size(); indice++) {
         final int seleccionado = indice;
-        Carta[][] tablero = tableros.get(indice);
-        int filas = tablero.length;
-        int columnas = tablero[0].length;
+        Carta[][] tableroCartas = tableros.get(indice);
+        int filas = tableroCartas.length;
+        int columnas = tableroCartas[0].length;
 
         JPanel tarjeta = new JPanel(new BorderLayout(8, 8));
         tarjeta.setBorder(BorderFactory.createCompoundBorder(
@@ -66,28 +66,27 @@ public class PanelTableros extends JPanel {
         titulo.setFont(titulo.getFont().deriveFont(Font.BOLD, 15f));
         tarjeta.add(titulo, BorderLayout.NORTH);
 
-        JPanel vista = new JPanel(new GridLayout(filas, columnas, 4, 4));
-        vista.setBackground(COLOR_TABLERO);
-        vista.setBorder(BorderFactory.createCompoundBorder(
+        JPanel tablero = new JPanel(new GridLayout(filas, columnas, 4, 4));
+        tablero.setBackground(COLOR_TABLERO);
+        tablero.setBorder(BorderFactory.createCompoundBorder(
           BorderFactory.createLineBorder(COLOR_BORDE_TABLERO, 4, true),
           BorderFactory.createEmptyBorder(6, 6, 6, 6)));
 
-        for (Carta[] fila : tablero) {
+        for (Carta[] fila : tableroCartas) {
           for (Carta carta : fila) {
-            JLabel celda = new JLabel(
-              "<html><center>" + carta.obtenerNombre() + "</center></html>",
-              SwingConstants.CENTER);
-            celda.setOpaque(true);
-            celda.setBackground(COLOR_CASILLA);
-            celda.setBorder(BorderFactory.createCompoundBorder(
+            JLabel casilla = new JLabel("<html><center>" + carta.obtenerNombre() + "</center></html>", SwingConstants.CENTER);
+            casilla.setOpaque(true);
+            casilla.setBackground(COLOR_CASILLA);
+            casilla.setForeground(Color.DARK_GRAY);
+            casilla.setBorder(BorderFactory.createCompoundBorder(
               BorderFactory.createLineBorder(COLOR_CASILLA_BORDE, 1),
               BorderFactory.createEmptyBorder(4, 4, 4, 4)));
-            celda.setFont(celda.getFont().deriveFont(Font.BOLD, 11f));
-            celda.setPreferredSize(new Dimension(95, 58));
-            vista.add(celda);
+            casilla.setFont(casilla.getFont().deriveFont(Font.BOLD, 11f));
+            casilla.setPreferredSize(new Dimension(95, 58));
+            tablero.add(casilla);
           }
         }
-        tarjeta.add(vista, BorderLayout.CENTER);
+        tarjeta.add(tablero, BorderLayout.CENTER);
 
         JButton elegir = new JButton("Elegir tablero " + (indice + 1));
         elegir.setFont(elegir.getFont().deriveFont(Font.BOLD, 12f));
