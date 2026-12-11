@@ -1,7 +1,6 @@
 package ensamblador;
 
 import broker.Broker;
-import broker.Suscriptor;
 import comun.tema.Tema;
 import dominio.griton.Griton;
 import dominio.griton.IGriton;
@@ -27,35 +26,6 @@ import serializador.Serializador;
 
 public final class Main {
 
-  private static final List<Tema> TEMAS_DOMINIO = List.of(
-    Tema.JUEGO_SELECCIONAR_TABLERO,
-    Tema.JUEGO_CONFIRMAR_LISTO,
-    Tema.JUEGO_SALIR_PARTIDA,
-    Tema.JUEGO_VALIDAR_CASILLA,
-    Tema.JUEGO_VALIDAR_PATRON,
-    Tema.JUEGO_VALIDAR_VICTORIA,
-    Tema.DOMINIO_FIN_CARTAS);
-
-  private static final List<Tema> TEMAS_PARTIDA = List.of(
-    Tema.DOMINIO_TABLEROS_DISPONIBLES,
-    Tema.DOMINIO_TABLERO_ASIGNADO,
-    Tema.DOMINIO_TABLERO_INVALIDO,
-    Tema.DOMINIO_ESTADO_JUGADOR,
-    Tema.DOMINIO_JUGADOR_SALIO,
-    Tema.DOMINIO_PARTIDA_CANCELADA,
-    Tema.DOMINIO_PARTIDA_LISTA,
-    Tema.DOMINIO_INICIAR_PARTIDA,
-    Tema.DOMINIO_CANTAR_CARTA,
-    Tema.DOMINIO_CASILLA_VALIDADA,
-    Tema.DOMINIO_CASILLA_INVALIDADA,
-    Tema.DOMINIO_PATRON_VALIDADO,
-    Tema.DOMINIO_PATRON_INVALIDADO,
-    Tema.DOMINIO_PATRON_DUPLICADO,
-    Tema.DOMINIO_VICTORIA_VALIDADA,
-    Tema.DOMINIO_VICTORIA_INVALIDADA,
-    Tema.DOMINIO_PARTIDA_TERMINADA,
-    Tema.DOMINIO_PARTIDA_TERMINADA_FIN_CARTAS);
-
   private Main() {
   }
 
@@ -80,10 +50,9 @@ public final class Main {
   }
 
   private static void iniciarLocal(Configuracion configuracion) {
-    Broker broker = iniciarBroker(configuracion);
+    iniciarBroker(configuracion);
 
     int puertoJuego2 = configuracion.puertoJuego() + 2;
-    registrarSuscriptoresJuego(broker, configuracion.hostJuego(), puertoJuego2, "juego-2-");
 
     iniciarJuego(configuracion);
     iniciarJuego(new Configuracion(
@@ -123,24 +92,8 @@ public final class Main {
     receptor.agregarReceptor(broker);
     receptor.iniciarConexion(configuracion.puertoBroker());
 
-    registrarSuscriptoresDominio(broker, configuracion);
-    registrarSuscriptoresJuego(broker, configuracion.hostJuego(), configuracion.puertoJuego(), "juego-1-");
-
     System.out.println("Broker escuchando en el puerto " + configuracion.puertoBroker());
     return broker;
-  }
-
-  private static void registrarSuscriptoresDominio(Broker broker, Configuracion configuracion) {
-    for (Tema tema : TEMAS_DOMINIO) {
-      broker.registrarSuscriptor(new Suscriptor("dominio-" + tema.name(), tema, configuracion.hostDominio(), configuracion.puertoDominio()));
-    }
-  }
-
-  private static void registrarSuscriptoresJuego(
-    Broker broker, String host, int puerto, String prefijo) {
-    for (Tema tema : TEMAS_PARTIDA) {
-      broker.registrarSuscriptor(new Suscriptor(prefijo + tema.name(), tema, host, puerto));
-    }
   }
 
   private static void iniciarDominio(Configuracion configuracion) {
@@ -158,6 +111,7 @@ public final class Main {
     receptor.agregarReceptor(fachada);
     receptor.iniciarConexion(configuracion.puertoLocal());
 
+    fachada.suscribir("dominio", "localhost", configuracion.puertoLocal());
     fachada.publicarEventoSeleccionTableros();
     System.out.println("Dominio escuchando en el puerto " + configuracion.puertoLocal()
       + "; esperando que todos elijan tablero");
@@ -206,6 +160,8 @@ public final class Main {
       socket.alRecibir(datos);
     });
     receptor.iniciarConexion(configuracion.puertoLocal());
+
+    modeloInicio.suscribir("localhost", configuracion.puertoLocal());
 
     System.out.println("Juego escuchando en el puerto " + configuracion.puertoLocal()
       + "; esperando tableros del dominio");

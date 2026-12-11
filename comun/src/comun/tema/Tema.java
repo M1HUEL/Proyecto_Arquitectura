@@ -25,7 +25,9 @@ public enum Tema {
   DOMINIO_ESTADO_JUGADOR("dominio.estado_jugador"),
   DOMINIO_JUGADOR_SALIO("dominio.jugador_salio"),
   DOMINIO_PARTIDA_CANCELADA("dominio.partida_cancelada"),
-  DOMINIO_PARTIDA_LISTA("dominio.partida_lista");
+  DOMINIO_PARTIDA_LISTA("dominio.partida_lista"),
+  BROKER_SUSCRIBIR("broker.suscribir"),
+  BROKER_DESUSCRIBIR("broker.desuscribir");
 
   private final String nombre;
 

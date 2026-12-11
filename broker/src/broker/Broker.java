@@ -1,6 +1,9 @@
 package broker;
 
+import comun.dto.DesuscripcionDTO;
+import comun.dto.SuscripcionDTO;
 import comun.evento.Evento;
+import comun.tema.Tema;
 import java.util.Collection;
 import red.api.IDispatcher;
 import red.api.IReceptorExterno;
@@ -60,6 +63,19 @@ public class Broker implements IReceptorExterno {
 
   @Override
   public void alRecibir(byte[] datos) {
-    this.publicar(this.serializador.deserializar(datos, Evento.class));
+    Evento evento = this.serializador.deserializar(datos, Evento.class);
+    if (evento.tema() == Tema.BROKER_SUSCRIBIR) {
+      SuscripcionDTO solicitud = evento.contenido(SuscripcionDTO.class);
+      this.registrarSuscriptor(new Suscriptor(
+        solicitud.idSuscriptor(), solicitud.tema(),
+        solicitud.host(), solicitud.puerto()));
+      return;
+    }
+    if (evento.tema() == Tema.BROKER_DESUSCRIBIR) {
+      DesuscripcionDTO solicitud = evento.contenido(DesuscripcionDTO.class);
+      this.eliminarSuscriptor(solicitud.idSuscriptor());
+      return;
+    }
+    this.publicar(evento);
   }
 }

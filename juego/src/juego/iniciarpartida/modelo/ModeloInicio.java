@@ -43,6 +43,14 @@ public class ModeloInicio implements IModeloInicio {
     this.fachada.confirmarListo(this.jugador);
   }
 
+  public void suscribir(String host, int puerto) {
+    this.fachada.suscribir(this.jugador.obtenerNombre(), host, puerto);
+  }
+
+  public void desuscribir() {
+    this.fachada.desuscribir(this.jugador.obtenerNombre());
+  }
+
   public void seleccionarSalir() {
     this.fachada.salir(this.jugador);
   }
@@ -113,6 +121,9 @@ public class ModeloInicio implements IModeloInicio {
     this.estadoPartida = estadoPartida == null
       ? EstadoPartidaInicio.SELECCION
       : estadoPartida;
+    if (this.estadoPartida == EstadoPartidaInicio.CANCELADA) {
+      this.desuscribir();
+    }
     this.notificarObservadores();
   }
 

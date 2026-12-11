@@ -2,6 +2,7 @@ package dominio.fachada;
 
 import comun.dto.CartaDTO;
 import comun.dto.CasillaValidadaDTO;
+import comun.dto.DesuscripcionDTO;
 import comun.dto.EstadoJugadorDTO;
 import comun.dto.JugadorDTO;
 import comun.dto.JugadorListoDTO;
@@ -13,6 +14,7 @@ import comun.dto.PatronDuplicadoDTO;
 import comun.dto.PatronValidadoDTO;
 import comun.dto.SalirPartidaDTO;
 import comun.dto.SeleccionTableroDTO;
+import comun.dto.SuscripcionDTO;
 import comun.dto.TableroAsignadoDTO;
 import comun.dto.TableroInvalidoDTO;
 import comun.dto.TablerosDisponiblesDTO;
@@ -28,7 +30,6 @@ import dominio.negocios.modelo.Carta;
 import dominio.negocios.modelo.Jugador;
 import dominio.negocios.modelo.Patron;
 import dominio.negocios.modelo.Tablero;
-import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
 import red.api.IDispatcher;
@@ -36,6 +37,15 @@ import red.api.IReceptorExterno;
 import serializador.ISerializador;
 
 public class Fachada implements IFachada, IReceptorExterno {
+
+  private static final List<Tema> TEMAS_DOMINIO = List.of(
+    Tema.JUEGO_SELECCIONAR_TABLERO,
+    Tema.JUEGO_CONFIRMAR_LISTO,
+    Tema.JUEGO_SALIR_PARTIDA,
+    Tema.JUEGO_VALIDAR_CASILLA,
+    Tema.JUEGO_VALIDAR_PATRON,
+    Tema.JUEGO_VALIDAR_VICTORIA,
+    Tema.DOMINIO_FIN_CARTAS);
 
   private final IFachadaNegocios negocios;
   private final IGriton griton;
@@ -77,6 +87,24 @@ public class Fachada implements IFachada, IReceptorExterno {
   @Override
   public void alRecibir(byte[] datos) {
     this.procesar(this.serializador.deserializar(datos, Evento.class));
+  }
+
+  @Override
+  public void suscribir(String idSuscriptor, String host, int puerto) {
+    for (Tema tema : TEMAS_DOMINIO) {
+      this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
+        this.serializador.serializar(new Evento(Tema.BROKER_SUSCRIBIR,
+          new SuscripcionDTO(idSuscriptor + "-" + tema.name(), tema, host, puerto))));
+    }
+  }
+
+  @Override
+  public void desuscribir(String idSuscriptor) {
+    for (Tema tema : TEMAS_DOMINIO) {
+      this.dispatcher.enviar(this.hostBroker, this.puertoBroker,
+        this.serializador.serializar(new Evento(Tema.BROKER_DESUSCRIBIR,
+          new DesuscripcionDTO(idSuscriptor + "-" + tema.name()))));
+    }
   }
 
   @Override

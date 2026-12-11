@@ -15,9 +15,10 @@ public class GestorSuscriptores {
     if (suscriptor == null) {
       throw new IllegalArgumentException("El suscriptor no puede ser nulo");
     }
-    this.suscriptores
-      .computeIfAbsent(suscriptor.obtenerTema(), tema -> new CopyOnWriteArrayList<>())
-      .add(suscriptor);
+    List<Suscriptor> lista = this.suscriptores
+      .computeIfAbsent(suscriptor.obtenerTema(), tema -> new CopyOnWriteArrayList<>());
+    lista.removeIf(actual -> actual.obtenerId().equals(suscriptor.obtenerId()));
+    lista.add(suscriptor);
   }
 
   public void eliminarSuscriptor(String id) {
