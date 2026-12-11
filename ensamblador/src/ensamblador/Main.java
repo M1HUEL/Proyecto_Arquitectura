@@ -102,7 +102,7 @@ public final class Main {
     dispatcher.iniciar();
     Receptor receptor = new Receptor();
 
-    FachadaNegocios negocios = new FachadaNegocios(configuracion.nombresJugadores());
+    FachadaNegocios negocios = new FachadaNegocios(configuracion.nombresJugadores(), 4);
     IGriton griton = new Griton(negocios, dispatcher, serializador, configuracion.hostBroker(), configuracion.puertoBroker());
     dominio.fachada.Fachada fachada = new dominio.fachada.Fachada(
       negocios, griton, dispatcher, serializador,
